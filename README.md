@@ -3,7 +3,7 @@
 **Mixer audio digitale, gratuito e open source, che funziona nel browser.**
 Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, aggiungi effetti e registra in WAV. Non serve installare niente e non ci sono costi: è solo HTML, CSS e JavaScript, pubblicabile gratis con GitHub Pages.
 
-👉 **Demo:** `https://pezzaliapp.github.io/OpenMixer/` (attiva dopo aver abilitato GitHub Pages, vedi sotto)
+👉 **Demo:** `https://www.alessandropezzali.it/OpenMixer/` 
 
 ---
 
@@ -45,7 +45,7 @@ Microfono e MIDI funzionano solo in **HTTPS** o su `localhost` (GitHub Pages è 
 1. Il codice è nel repository `pezzaliapp/OpenMixer`.
 2. Vai su **Settings → Pages**.
 3. In *Build and deployment* scegli **Deploy from a branch**, branch **main**, cartella **/ (root)** → **Save**.
-4. Dopo circa un minuto il mixer è online su `https://pezzaliapp.github.io/OpenMixer/`.
+4. Dopo circa un minuto il mixer è online su `https://www.alessandropezzali.it/OpenMixer/`.
 
 ## 💻 Usarlo in locale
 
