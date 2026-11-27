@@ -1,6 +1,6 @@
 // Canali del mixer e strip master: nodi audio + interfaccia.
 import { Knob, Fader, Toggle, fmtDb } from './controls.js';
-import { dbToGain, gainToDb } from './engine.js';
+import { dbToGain, gainToDb, Recorder } from './engine.js';
 
 const $ = (html) => {
   const t = document.createElement('template');
@@ -85,6 +85,8 @@ export class Channel {
     this.fader.connect(this.analyser);
     this.fader.connect(this.muteGain).connect(this.pan).connect(app.engine.sum);
     this.pan.connect(this.send).connect(app.engine.fxBus);
+    // Registratore della traccia (post-fader, post-pan) per la registrazione multitraccia
+    if (app.engine.canRecord) this.rec = new Recorder(app.engine, this.pan);
 
     this.buildUI();
   }
@@ -341,6 +343,7 @@ export class Channel {
   destroy() {
     this.disconnectSource();
     Object.values(this.c).forEach((c) => c.destroy());
+    this.rec?.dispose();
     [this.fader, this.muteGain, this.pan, this.send].forEach((n) => n.disconnect());
     this.el.remove();
   }

@@ -61,6 +61,7 @@
       <li><a href="#hardware">Collegare microfoni e schede audio</a></li>
       <li><a href="#midi">Controller MIDI</a></li>
       <li><a href="#registrare">Registrare e salvare</a></li>
+      <li><a href="#logic">Usarlo con Logic Pro</a></li>
       <li><a href="#esercizi">Esercizi con la demo</a></li>
       <li><a href="#problemi">Risoluzione dei problemi</a></li>
       <li><a href="#faq">Domande frequenti</a></li>
@@ -98,10 +99,11 @@
     <tr><td><span class="btn">🎤 Ingressi</span></td><td>Chiede al browser il permesso di usare microfoni e schede audio, così il mixer ne mostra i nomi.</td></tr>
     <tr><td><span class="btn">🔊 menu uscita</span></td><td>Sceglie dove esce l'audio: casse, cuffie, scheda audio (solo Chrome/Edge).</td></tr>
     <tr><td><span class="btn">🎵 Demo</span> <span class="btn">▶ Play</span></td><td>Carica la demo multitraccia e la avvia o ferma.</td></tr>
-    <tr><td><span class="btn">● REC</span></td><td>Registra l'uscita master in un file WAV.</td></tr>
+    <tr><td><span class="btn">● REC</span> + menu</td><td>Registra in WAV a 16 bit, 24 bit o 32 bit float: solo il master stereo, oppure in multitraccia (master + una traccia per canale, in un file ZIP).</td></tr>
     <tr><td><span class="btn">💾 Salva</span> <span class="btn">📂 Apri</span></td><td>Esporta e importa la scena (tutte le impostazioni) in un file JSON.</td></tr>
     <tr><td><span class="btn">↺</span></td><td>Riporta il mixer allo stato iniziale.</td></tr>
     <tr><td><span class="btn">🎛 MIDI Learn</span> <span class="btn">✕ MIDI</span></td><td>Assegna i controlli a un controller MIDI / cancella tutte le assegnazioni.</td></tr>
+    <tr><td><span class="btn">MIDI out</span></td><td>Manda i movimenti di fader e manopole a una DAW come Logic Pro (vedi <a href="#logic">capitolo 9</a>).</td></tr>
   </table>
   <p>A destra vedi la <strong>latenza</strong> stimata (il ritardo tra ingresso e uscita) e la frequenza di campionamento.</p>
 
@@ -181,11 +183,95 @@
 
   <h2 id="registrare">8. Registrare e salvare</h2>
   <h3>Registrazione</h3>
-  <p>Premi <span class="btn">● REC</span>: il pulsante diventa rosso e mostra il tempo. Premilo di nuovo per fermare: il browser scarica un file <code>openmixer-data-ora.wav</code> (stereo, 16 bit, qualità CD), pronto per essere ascoltato, montato o caricato online. Viene registrato esattamente quello che senti dal master.</p>
+  <p>Accanto a <span class="btn">● REC</span> scegli <strong>cosa</strong> registrare e in quale <strong>formato</strong>, poi premi REC: il pulsante diventa rosso e mostra il tempo. Premilo di nuovo per fermare e il browser scarica il risultato.</p>
+  <table>
+    <tr><th>Modalità</th><th>Cosa ottieni</th></tr>
+    <tr><td>Master stereo</td><td>Un file <code>openmixer-data-ora-24bit.wav</code> con esattamente quello che senti dal master.</td></tr>
+    <tr><td>Multitraccia (ZIP)</td><td>Un file ZIP con <code>00-Master.wav</code> e una traccia stereo per ogni canale (<code>01-Batteria.wav</code>, <code>02-Basso.wav</code>…). Le tracce dei canali sono registrate dopo fader, mute e pan, senza riverbero; tutte hanno la stessa lunghezza e sono allineate al campione, compreso il master.</td></tr>
+  </table>
+  <table>
+    <tr><th>Formato</th><th>Quando usarlo</th></tr>
+    <tr><td>WAV 16 bit</td><td>Qualità CD, file più leggeri: ascolto, invio, pubblicazione.</td></tr>
+    <tr><td>WAV 24 bit</td><td>Lo standard degli studi: per importare in Logic Pro o in un'altra DAW. È l'impostazione predefinita.</td></tr>
+    <tr><td>WAV 32 bit float</td><td>Massima qualità, nessuna saturazione possibile nel file: ideale se poi rielabori in DAW.</td></tr>
+  </table>
+  <p>La frequenza di campionamento è quella del sistema, indicata in alto a destra (per esempio 44100 o 48000 Hz). La registrazione resta in memoria finché non la fermi: per sessioni multitraccia lunghe (oltre 15–20 minuti con molti canali) conviene dividere in più riprese.</p>
   <h3>Scene</h3>
   <p>OpenMixer ricorda da solo le impostazioni a ogni modifica. Per conservarle o portarle su un altro computer usa <span class="btn">💾 Salva</span> (scarica un file JSON) e <span class="btn">📂 Apri</span>. Le sorgenti microfono vengono ricollegate quando apri la scena; file audio e demo vanno ricaricati.</p>
 
-  <h2 id="esercizi">9. Esercizi con la demo</h2>
+  <h2 id="logic">9. Usarlo con Logic Pro</h2>
+  <p>OpenMixer non diventa un plugin dentro Logic Pro: è un programma separato che gira nel browser. Sullo stesso Mac, però, i due possono scambiarsi audio e MIDI, con strumenti gratuiti. Le stesse istruzioni valgono per GarageBand, Ableton Live, Cubase, Reaper e le altre DAW.</p>
+  <table>
+    <tr><th>Cosa vuoi fare</th><th>Come</th></tr>
+    <tr><td>Portare il mix di OpenMixer in Logic</td><td>Registrazione multitraccia e trascinamento delle tracce in Logic, oppure audio in diretta con BlackHole.</td></tr>
+    <tr><td>Usare OpenMixer come superficie di controllo di Logic</td><td>MIDI out di OpenMixer → Driver IAC → Learn di Logic.</td></tr>
+    <tr><td>Comandare OpenMixer dalla timeline di Logic</td><td>Uscita MIDI di Logic → Driver IAC → MIDI Learn di OpenMixer.</td></tr>
+  </table>
+
+  <h3>A · Importare una registrazione multitraccia</h3>
+  <ol class="steps">
+    <li>In OpenMixer scegli <span class="btn">Multitraccia (ZIP)</span> e <span class="btn">WAV 24 bit</span> (o 32 bit float), registra e ferma.</li>
+    <li>Apri lo ZIP scaricato: trovi un file WAV per ogni canale più il master.</li>
+    <li>In Logic crea un progetto con la <strong>stessa frequenza di campionamento</strong> indicata in alto a destra in OpenMixer (<em>File › Impostazioni progetto › Audio</em>).</li>
+    <li>Seleziona tutti i WAV dei canali e trascinali insieme nell'area delle tracce, all'inizio della battuta 1. Logic crea una traccia per file, già allineate fra loro.</li>
+    <li>Ora puoi rifinire il mix in Logic con i suoi plugin. Il file <code>00-Master</code> ti serve come riferimento del mix fatto in OpenMixer.</li>
+  </ol>
+
+  <h3>B · Audio in diretta con BlackHole</h3>
+  <p><strong>BlackHole</strong> di Existential Audio è un driver audio virtuale gratuito e open source per macOS: crea una «scheda audio» finta con cui un programma passa l'audio a un altro senza latenza aggiuntiva. Si scarica da <a href="https://existential.audio/blackhole/">existential.audio/blackhole</a> oppure, se usi Homebrew, con <code>brew install blackhole-2ch</code>. Dopo l'installazione può servire riavviare il Mac.</p>
+  <ol class="steps">
+    <li>Apri <em>Configurazione MIDI Audio</em> (in <em>Applicazioni › Utility</em>) e crea un <strong>dispositivo multi-uscita</strong> con le tue cuffie o la scheda audio <em>e</em> BlackHole 2ch: così senti il mix e allo stesso tempo lo mandi a Logic.</li>
+    <li>In OpenMixer (Chrome o Edge) scegli come uscita il dispositivo multi-uscita appena creato.</li>
+    <li>In Logic, in <em>Impostazioni › Audio</em>, scegli come ingresso BlackHole 2ch (o un <strong>dispositivo aggregato</strong> che unisce la tua scheda audio e BlackHole, se ti servono anche gli ingressi della scheda).</li>
+    <li>Crea in Logic una traccia audio stereo con ingresso 1-2, armala e registra: entra il mix di OpenMixer.</li>
+  </ol>
+  <p>Al contrario, per mandare l'audio di Logic dentro OpenMixer, imposta l'uscita di Logic su BlackHole e in OpenMixer scegli BlackHole come sorgente di un canale.</p>
+  <div class="warn">⚠️ Non mandare l'uscita di OpenMixer su BlackHole e, contemporaneamente, BlackHole in ingresso a un canale di OpenMixer: si crea un anello e un fischio fortissimo. Abbassa subito il master se succede.</div>
+
+  <h3>C · Attivare il Driver IAC (MIDI tra programmi)</h3>
+  <ol class="steps">
+    <li>Apri <em>Configurazione MIDI Audio</em> e scegli <em>Finestra › Mostra Studio MIDI</em>.</li>
+    <li>Fai doppio clic su <strong>Driver IAC</strong> e attiva «Il dispositivo è online».</li>
+    <li>Aggiungi un secondo bus con il pulsante <span class="btn">+</span>: usa il <strong>Bus 1</strong> per OpenMixer → Logic e il <strong>Bus 2</strong> per Logic → OpenMixer.</li>
+    <li>Ricarica la pagina di OpenMixer: i bus IAC compaiono fra le porte MIDI.</li>
+  </ol>
+
+  <h3>D · OpenMixer come superficie di controllo di Logic</h3>
+  <ol class="steps">
+    <li>Nel menu <span class="btn">MIDI out</span> di OpenMixer scegli <strong>Driver IAC Bus 1</strong>.</li>
+    <li>In Logic apri <em>Logic Pro › Superfici di controllo › Assegnazioni controller…</em> (oppure premi <kbd>⌘</kbd> <kbd>L</kbd> per il Learn).</li>
+    <li>Clicca il parametro di Logic da comandare (per esempio il volume di una traccia), poi muovi il controllo corrispondente in OpenMixer. Ripeti per gli altri parametri e chiudi la finestra.</li>
+  </ol>
+  <p>OpenMixer trasmette con una mappa fissa, così le assegnazioni restano valide anche dopo aver ricaricato la pagina. Il <strong>canale MIDI</strong> corrisponde al numero del canale del mixer (canale 1 = MIDI 1, fino a 15); il master usa il canale MIDI 16.</p>
+  <table>
+    <tr><th>Controllo del canale</th><th>CC</th><th>Controllo del master (MIDI 16)</th><th>CC</th></tr>
+    <tr><td>Fader</td><td>7</td><td>Fader master</td><td>7</td></tr>
+    <tr><td>Pan</td><td>10</td><td>Soglia compressore</td><td>20</td></tr>
+    <tr><td>Gain</td><td>20</td><td>Ratio</td><td>21</td></tr>
+    <tr><td>Alti · Medi · Freq · Bassi</td><td>21 · 22 · 23 · 24</td><td>Make-up</td><td>22</td></tr>
+    <tr><td>HPF</td><td>25</td><td>COMP on/off</td><td>26</td></tr>
+    <tr><td>Mute · Solo</td><td>26 · 27</td><td>Ritorno FX</td><td>91</td></tr>
+    <tr><td>Riverb</td><td>91</td><td></td><td></td></tr>
+  </table>
+  <p>I valori vanno da 0 a 127; i pulsanti (HPF, Mute, Solo, COMP) mandano 127 se accesi e 0 se spenti. Quando scegli una porta MIDI out, OpenMixer invia subito tutti i valori attuali, così Logic parte allineato.</p>
+
+  <h3>E · Comandare OpenMixer da Logic (automazione)</h3>
+  <ol class="steps">
+    <li>In Logic crea una traccia <strong>MIDI esterna</strong> con uscita <strong>Driver IAC Bus 2</strong>.</li>
+    <li>In OpenMixer premi <span class="btn">🎛 MIDI Learn</span>, clicca il fader da comandare e da Logic manda un controller (per esempio muovendo una manopola dell'editor o un tasto del controller collegato a Logic). Esci dal Learn.</li>
+    <li>Disegna l'automazione dei controller MIDI nella traccia di Logic: durante la riproduzione i fader di OpenMixer si muovono da soli.</li>
+  </ol>
+  <div class="tip">💡 OpenMixer ignora i messaggi che arrivano dalla stessa porta su cui trasmette: per questo servono due bus IAC separati, uno per direzione.</div>
+
+  <h3>Cosa aspettarsi</h3>
+  <ul>
+    <li><strong>Latenza</strong>: il browser aggiunge 10–50 ms. Per registrare la voce ascoltandosi in cuffia usa il monitoraggio diretto della scheda audio o Logic.</li>
+    <li><strong>Sincronizzazione</strong>: OpenMixer non segue il MIDI clock né il timecode di Logic. Le tracce multitraccia sono allineate tra loro, ma vanno posizionate a mano nella timeline.</li>
+    <li><strong>Canali</strong>: di solito il browser legge e invia 2 canali per dispositivo; per più ingressi indipendenti usa più canali che leggono «Solo ingresso 1», «Solo ingresso 2»…</li>
+    <li><strong>Plugin</strong>: OpenMixer non carica plugin Audio Unit; gli effetti professionali si applicano dopo, in Logic.</li>
+  </ul>
+
+  <h2 id="esercizi">10. Esercizi con la demo</h2>
   <p>Carica la demo con <span class="btn">🎵 Demo</span> e prova questi esercizi, nell'ordine.</p>
 
   <div class="ex">
@@ -210,14 +296,14 @@
   </div>
   <div class="ex">
     <h3>Esercizio 6 · Compressore e registrazione</h3>
-    <p>Attiva COMP sul master con soglia −18 e ratio 3:1, poi alza il make-up di 2–3 dB: il mix suona più compatto. Quando ti piace, premi <span class="btn">● REC</span>, lascia girare la demo per un giro intero e ferma: hai il tuo primo mix in WAV. Salva anche la scena con <span class="btn">💾 Salva</span>.</p>
+    <p>Attiva COMP sul master con soglia −18 e ratio 3:1, poi alza il make-up di 2–3 dB: il mix suona più compatto. Quando ti piace, premi <span class="btn">● REC</span>, lascia girare la demo per un giro intero e ferma: hai il tuo primo mix in WAV. Salva anche la scena con <span class="btn">💾 Salva</span>. Se hai una DAW, ripeti in <span class="btn">Multitraccia (ZIP)</span> e importa le tracce come spiegato nel <a href="#logic">capitolo 9</a>.</p>
   </div>
   <div class="ex">
     <h3>Esercizio 7 · Suona sopra la demo</h3>
     <p>Aggiungi un canale con <span class="btn">＋ Canale</span>, scegli il microfono o la scheda audio e canta o suona sopra la demo (con le cuffie!). Attiva HPF, aggiungi un po' di riverbero e registra il risultato.</p>
   </div>
 
-  <h2 id="problemi">10. Risoluzione dei problemi</h2>
+  <h2 id="problemi">11. Risoluzione dei problemi</h2>
   <table>
     <tr><th>Problema</th><th>Soluzione</th></tr>
     <tr><td>Non sento niente</td><td>Controlla il volume del computer e l'uscita scelta nel menu 🔊. Prova il «Tono di prova» su un canale. Verifica che nessun canale sia in Mute o che non ci sia un Solo attivo su un altro canale.</td></tr>
@@ -227,12 +313,14 @@
     <tr><td>Fischio forte (larsen)</td><td>Abbassa il fader del microfono, usa le cuffie, allontana il microfono dalle casse.</td></tr>
     <tr><td>Suono distorto, spia CLIP rossa</td><td>Abbassa il <strong>Gain</strong> di quel canale (non il fader), poi clicca su CLIP per azzerarla.</td></tr>
     <tr><td>Spia LIMIT sempre accesa</td><td>Il mix è troppo forte: abbassa un po' tutti i fader o il master.</td></tr>
+    <tr><td>Logic non riceve il MIDI da OpenMixer</td><td>Controlla che il Driver IAC sia online, che in OpenMixer il menu MIDI out indichi il Bus 1 e ricarica la pagina dopo aver attivato il driver.</td></tr>
+    <tr><td>Logic non riceve l'audio da BlackHole</td><td>In Logic l'ingresso deve essere BlackHole (o l'aggregato che lo contiene) e in OpenMixer l'uscita il dispositivo multi-uscita. Controlla che le frequenze di campionamento coincidano in Configurazione MIDI Audio.</td></tr>
     <tr><td>Il controller MIDI non viene visto</td><td>Usa Chrome o Edge, collega il controller e ricarica la pagina. Safari non supporta il MIDI nel browser.</td></tr>
     <tr><td>La demo non si carica</td><td>Serve la connessione la prima volta (circa 2,7 MB). Dopo il primo caricamento resta disponibile anche offline.</td></tr>
     <tr><td>Microfono e MIDI non funzionano aprendo il file dal computer</td><td>Il browser li consente solo su <code>https://</code> o <code>localhost</code>. Usa il sito online oppure avvia un server locale (vedi il README).</td></tr>
   </table>
 
-  <h2 id="faq">11. Domande frequenti</h2>
+  <h2 id="faq">12. Domande frequenti</h2>
   <h3>È davvero gratuito?</h3>
   <p>Sì. OpenMixer è open source (licenza MIT), non usa servizi esterni, non richiede account, non ha pubblicità né abbonamenti. Gli unici costi possibili riguardano l'hardware che decidi di collegare.</p>
   <h3>I miei suoni vengono inviati da qualche parte?</h3>

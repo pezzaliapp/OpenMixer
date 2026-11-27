@@ -24,7 +24,16 @@
       <span id="demo-title" class="status"></span>
     </div>
     <div class="group">
-      <button id="rec" class="rec" title="Registra l'uscita master in WAV">● REC</button>
+      <button id="rec" class="rec" title="Registra in WAV">● REC</button>
+      <select id="rec-mode" aria-label="Cosa registrare" title="Cosa registrare">
+        <option value="master">Master stereo</option>
+        <option value="multi">Multitraccia (ZIP)</option>
+      </select>
+      <select id="rec-fmt" aria-label="Formato WAV" title="Formato WAV">
+        <option value="16">WAV 16 bit</option>
+        <option value="24">WAV 24 bit</option>
+        <option value="32f">WAV 32 bit float</option>
+      </select>
       <button id="save" title="Scarica la scena (JSON)">💾 Salva</button>
       <button id="load" title="Carica una scena">📂 Apri</button>
       <input id="load-file" type="file" accept="application/json,.json" hidden>
@@ -33,6 +42,7 @@
     <div class="group">
       <button id="learn" title="Assegna i controlli a un controller MIDI">🎛 MIDI Learn</button>
       <button id="midi-clear" title="Elimina tutte le assegnazioni MIDI">✕ MIDI</button>
+      <select id="midi-out" aria-label="Uscita MIDI" title="Invia i controlli a una DAW (es. Logic Pro via Driver IAC)" disabled><option value="">MIDI out: spento</option></select>
       <span id="midi-status" class="status">MIDI…</span>
     </div>
     <a class="help" href="guida.html" target="_blank" rel="noopener">❓ Guida</a>

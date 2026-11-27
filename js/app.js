@@ -1,5 +1,5 @@
 // OpenMixer — applicazione principale
-import { Engine } from './engine.js';
+import { Engine, encodeWav, makeZip } from './engine.js';
 import { Channel, MasterStrip } from './mixer.js';
 import { Midi } from './midi.js';
 import { onAnyChange } from './controls.js';
@@ -191,11 +191,28 @@ class App {
     });
 
     const rec = $('#rec');
-    let t0 = 0, timer = 0;
+    const fmtSel = $('#rec-fmt');
+    const modeSel = $('#rec-mode');
+    try {
+      fmtSel.value = localStorage.getItem('openmixer.recfmt') || '24';
+      modeSel.value = localStorage.getItem('openmixer.recmode') || 'master';
+    } catch {}
+    fmtSel.addEventListener('change', () => localStorage.setItem('openmixer.recfmt', fmtSel.value));
+    modeSel.addEventListener('change', () => localStorage.setItem('openmixer.recmode', modeSel.value));
+    let t0 = 0, timer = 0, session = null;
     rec.addEventListener('click', async () => {
-      if (!rec.classList.contains('on')) {
-        try { this.engine.startRecording(); } catch (err) { this.toast(err.message); return; }
+      const e = this.engine;
+      if (!session) {
+        if (!e.canRecord) { this.toast('Registrazione non supportata da questo browser'); return; }
+        const tracks = [{ name: 'Master', rec: e.masterRec }];
+        if (modeSel.value === 'multi') this.channels.forEach((c) => c.rec && tracks.push({ name: c.name, rec: c.rec }));
+        const frame = e.frameIn(0.15);
+        // in multitraccia il master parte dopo quanto il limiter lo ritarda: tracce allineate
+        const lat = modeSel.value === 'multi' ? e.masterLatency || 0 : 0;
+        tracks.forEach((t, i) => t.rec.start(frame + (i === 0 ? lat : 0)));
+        session = { tracks, format: fmtSel.value, multi: modeSel.value === 'multi', started: new Date() };
         rec.classList.add('on');
+        fmtSel.disabled = modeSel.disabled = true;
         t0 = performance.now();
         timer = setInterval(() => {
           const s = Math.floor((performance.now() - t0) / 1000);
@@ -205,11 +222,32 @@ class App {
         clearInterval(timer);
         rec.classList.remove('on');
         rec.textContent = '● REC';
-        const blob = await this.engine.stopRecording();
-        const d = new Date();
-        const stamp = d.toISOString().slice(0, 19).replace(/[-:T]/g, '');
-        download(blob, `openmixer-${stamp}.wav`);
-        this.toast(`Registrazione salvata (${(blob.size / 1048576).toFixed(1)} MB)`);
+        fmtSel.disabled = modeSel.disabled = false;
+        const s = session;
+        session = null;
+        const frame = e.frameIn(0.2);
+        const lat = s.multi ? e.masterLatency || 0 : 0;
+        const chunks = await Promise.all(s.tracks.map((t, i) => t.rec.stop(frame + (i === 0 ? lat : 0))));
+        const sr = e.ctx.sampleRate;
+        const stamp = stampOf(s.started);
+        const label = { '16': '16bit', '24': '24bit', '32f': '32float' }[s.format];
+        if (!s.multi) {
+          const blob = encodeWav(chunks[0], sr, s.format);
+          download(blob, `openmixer-${stamp}-${label}.wav`);
+          this.toast(`Registrazione salvata: WAV ${label}, ${sr} Hz (${(blob.size / 1048576).toFixed(1)} MB)`);
+        } else {
+          this.toast('Preparazione delle tracce…');
+          const used = new Set();
+          const files = s.tracks.map((t, i) => {
+            let base = `${String(i).padStart(2, '0')}-${safeName(t.name)}`;
+            while (used.has(base)) base += '_';
+            used.add(base);
+            return { name: `${base}.wav`, blob: encodeWav(chunks[i], sr, s.format) };
+          });
+          const zip = await makeZip(files);
+          download(zip, `openmixer-${stamp}-multitraccia-${label}.zip`);
+          this.toast(`${files.length} tracce allineate salvate in ZIP (${(zip.size / 1048576).toFixed(1)} MB) · ${sr} Hz`);
+        }
       }
     });
 
@@ -238,8 +276,15 @@ class App {
   setupMidi() {
     const status = $('#midi-status');
     const learnBtn = $('#learn');
+    const outSel = $('#midi-out');
     const midi = (this.midi = new Midi({
       onStatus: (txt, ok) => { status.textContent = txt; status.classList.toggle('ok', ok); },
+      onOutputs: (outs, current) => {
+        outSel.innerHTML = '<option value="">MIDI out: spento</option>' +
+          outs.map((o) => `<option value="${o.id}">➜ ${o.name.replace(/</g, '&lt;')}</option>`).join('');
+        outSel.value = current ? current.id : '';
+        outSel.disabled = outs.length === 0;
+      },
       onMessage: (key, val) => {
         status.dataset.last = `${key} = ${Math.round(val * 127)}`;
         status.classList.add('blink');
@@ -288,6 +333,11 @@ class App {
       if (e.key === 'Escape' && midi.learning) learnBtn.click();
     });
     $('#midi-clear').addEventListener('click', () => { midi.clearAll(); markMapped(); this.toast('Tutte le assegnazioni MIDI eliminate'); });
+    outSel.addEventListener('change', () => {
+      midi.setOutput(outSel.value);
+      if (outSel.value) { midi.sendAll(); this.toast('Uscita MIDI attiva: canale MIDI = numero del canale, master = canale 16'); }
+    });
+    onAnyChange((c) => midi.sendControl(c));
     midi.init().then(markMapped);
   }
 
@@ -299,6 +349,14 @@ class App {
     setTimeout(() => t.classList.add('out'), 3200);
     setTimeout(() => t.remove(), 3700);
   }
+}
+
+function stampOf(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function safeName(s) {
+  return (s || 'Canale').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 24) || 'Canale';
 }
 
 function confirmReset() { return window.confirm('Ripristinare il mixer? Canali e impostazioni torneranno ai valori iniziali.'); }

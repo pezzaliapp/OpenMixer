@@ -176,7 +176,7 @@ def build_body(toc_pages=None):
         h.append(BeautifulSoup(f'<span class="num">{int(num):02d}</span>{title}'
                                f'<span class="leds">{"<i></i>" * (3 + i % 4)}{"<i class=off></i>" * (7 - 3 - i % 4)}</span>', 'html.parser'))
         if i == 0: h['class'] = h.get('class', []) + ['first']
-        elif i in (3, 5, 8): h['class'] = h.get('class', []) + ['newpage']
+        elif i in (3, 5, 9): h['class'] = h.get('class', []) + ['newpage']
     hyphenate(src, main)
     toc_rows = ''.join(
         f'<tr><td class="n">{i+1:02d}</td><td>{t}</td><td class="p">{(toc_pages or {}).get(i, "")}</td></tr>' for i, t in enumerate(sections))

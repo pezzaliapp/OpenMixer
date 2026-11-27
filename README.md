@@ -19,7 +19,8 @@ Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, agg
 | **Per ogni canale** | Gain d'ingresso ±24 dB, filtro passa-alto 80 Hz, EQ a 3 bande (alti, medi parametrici 200 Hz–5 kHz, bassi), mandata riverbero, pan, Mute, Solo, fader con curva professionale, VU meter con peak hold e spia CLIP |
 | **Master** | Ritorno effetti, compressore bus (soglia, ratio, make-up), limiter di sicurezza sempre attivo (picco max ≈ -0,7 dBFS), fader master, VU meter stereo |
 | **Uscita reale** | Scelta della scheda/cuffia di uscita (Chrome/Edge) |
-| **Registrazione** | Registra l'uscita master in **WAV 16 bit stereo** |
+| **Registrazione** | WAV **16 bit, 24 bit o 32 bit float**; master stereo o **multitraccia** (una traccia per canale + master, allineate al campione, in un file ZIP) |
+| **Integrazione con DAW** | Uscita MIDI con mappa fissa (canale MIDI = canale del mixer, CC7 fader, CC10 pan…) per usare OpenMixer come superficie di controllo di **Logic Pro** via Driver IAC; audio tra programmi con BlackHole |
 | **Controller MIDI** | **MIDI Learn**: clicca un controllo e muovi un fader/knob/pulsante del controller. Supporta CC, note e pitch-bend (fader motorizzati Mackie/HUI) |
 | **Scene** | Salvataggio automatico + esporta/importa la scena in JSON |
 | **App installabile** | PWA: installabile su PC, tablet e telefono, funziona anche offline |
