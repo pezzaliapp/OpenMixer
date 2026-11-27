@@ -3,7 +3,9 @@
 **Mixer audio digitale, gratuito e open source, che funziona nel browser.**
 Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, aggiungi effetti e registra in WAV. Non serve installare niente e non ci sono costi: è solo HTML, CSS e JavaScript, pubblicabile gratis con GitHub Pages.
 
-👉 **Demo:** `https://www.alessandropezzali.it/OpenMixer/` 
+## 👉 [Apri OpenMixer](https://www.alessandropezzali.it/OpenMixer/)
+
+**https://www.alessandropezzali.it/OpenMixer/** — gratuito, nessuna installazione.
 
 ---
 

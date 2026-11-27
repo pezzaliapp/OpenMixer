@@ -22,6 +22,11 @@
     h3 { margin-top: 28px; font-size: 18px; }
     a { color: var(--accent); }
     .lead { color: var(--dim); font-size: 18px; }
+    .applink { margin: 22px 0 8px; padding: 16px 20px; border-radius: 12px; background: linear-gradient(90deg, #14324d, #172331); border: 1px solid #2f6aa3; border-left: 6px solid #2fd27a; display: flex; flex-direction: column; gap: 4px; }
+    .applink-label { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #9fd8ff; font-weight: 700; }
+    .applink a { font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; word-break: break-all; }
+    .applink a:hover { text-decoration: underline; }
+    .applink-note { font-size: 14px; color: var(--dim); }
     nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; margin: 24px 0; }
     nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; column-gap: 30px; }
     @media (max-width: 600px) { nav.toc ol { columns: 1; } }
@@ -49,6 +54,7 @@
 <main>
   <h1>Guida di OpenMixer</h1>
   <p class="lead">Un mixer audio digitale gratuito e open source che funziona nel browser. Questa guida ti porta dal primo avvio fino al collegamento di microfoni, schede audio e controller MIDI veri.</p>
+  <div class="applink"><span class="applink-label">🎚 Apri l'app</span><a href="https://www.alessandropezzali.it/OpenMixer/">https://www.alessandropezzali.it/OpenMixer/</a><span class="applink-note">Gratuita · nessuna installazione · funziona in Chrome, Edge, Safari e Firefox</span></div>
 
   <nav class="toc">
     <strong>Indice</strong>

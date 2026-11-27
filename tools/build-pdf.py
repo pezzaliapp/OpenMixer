@@ -44,6 +44,10 @@ code { font: 9pt 'DejaVu Sans Mono', monospace; background: #eef1f4; padding: 0 
 .toc-page { page-break-after: always; }
 .toc-page h1 { font-size: 26pt; margin: 0 0 4mm; letter-spacing: -.5px; }
 .toc-page .lead { font-size: 11.5pt; color: #4a5562; margin-bottom: 9mm; }
+.applink { margin: -3mm 0 9mm; padding: 4mm 5mm; border-radius: 2.5mm; background: #0f1a24; border-left: 1.6mm solid #2fd27a; display: flex; flex-direction: column; gap: 1mm; }
+.applink-label { font: 700 7.5pt 'DejaVu Sans Mono', monospace; letter-spacing: 2px; text-transform: uppercase; color: #9fd8ff; }
+.applink a { font: 700 15pt 'Inter'; color: #ffffff; text-decoration: none; }
+.applink-note { font-size: 8.8pt; color: #9aa6b5; text-align: left; }
 .toc-title { font: 700 9pt 'Inter'; letter-spacing: 2px; text-transform: uppercase; color: #7a8796; margin-bottom: 3mm; }
 .toc { width: 100%; border-collapse: collapse; }
 .toc td { padding: 2.6mm 0; border-bottom: 1px solid #e3e7ec; font-size: 11pt; text-align: left; }
@@ -110,7 +114,10 @@ body { width:210mm; height:297mm; overflow:hidden; font-family:'Inter',sans-seri
 .title h1 { font: 800 58pt/1 'Inter'; margin: 4mm 0 3mm; letter-spacing:-2px; }
 .title h1 b { color:#4fb3ff; }
 .title p { font-size: 15pt; color:#b9c5d3; margin:0; max-width:150mm; line-height:1.4; }
-.desk { position:absolute; left:20mm; right:20mm; top:122mm; height:120mm; border-radius:4mm;
+.title a.app { display:inline-flex; flex-direction:column; margin-top:7mm; padding:3mm 5mm; border-radius:2.5mm; text-decoration:none;
+  background:#14324d; border:.4mm solid #2f6aa3; border-left:1.6mm solid #2fd27a; color:#fff; font:700 14pt 'Inter'; }
+.title a.app span { font:700 7.5pt 'DejaVu Sans Mono',monospace; letter-spacing:2px; text-transform:uppercase; color:#9fd8ff; margin-bottom:1mm; }
+.desk { position:absolute; left:20mm; right:20mm; top:136mm; height:110mm; border-radius:4mm;
   background: linear-gradient(#1c232c,#12171d); border:.5mm solid #2c3643; box-shadow: 0 6mm 18mm #000a, inset 0 .4mm 0 #3a4655; padding:7mm 6mm; display:flex; gap:3.2mm; }
 .ch { flex:1; background:linear-gradient(#202833,#171d25); border-radius:2mm; border:.3mm solid #2a3440; position:relative; display:flex; flex-direction:column; align-items:center; padding-top:3mm; }
 .ch.m { flex:1.35; border-color:#34507a; }
@@ -132,9 +139,10 @@ body { width:210mm; height:297mm; overflow:hidden; font-family:'Inter',sans-seri
 </style></head><body>
 <div class="top"><span>Mixer digitale open source</span><span class="rec">Guida all'uso</span></div>
 <div class="title"><div class="kick">Manuale utente</div><h1>Open<b>Mixer</b></h1>
-<p>Dal primo avvio al collegamento di microfoni, schede audio e controller MIDI. Con tre demo multitraccia (pop, rap e house) ed esercizi pratici.</p></div>
+<p>Dal primo avvio al collegamento di microfoni, schede audio e controller MIDI. Con tre demo multitraccia (pop, rap e house) ed esercizi pratici.</p>
+<a class="app" href="https://www.alessandropezzali.it/OpenMixer/"><span>Apri l'app</span>https://www.alessandropezzali.it/OpenMixer/</a></div>
 <div class="desk">%STRIPS%</div>
-<div class="bottom"><div><b>www.alessandropezzali.it/OpenMixer</b>%EDITION%</div><div class="tags"><span>Gratuito</span><span>Open source MIT</span><span>Web Audio · MIDI</span></div></div>
+<div class="bottom"><div><b><a href="https://www.alessandropezzali.it/OpenMixer/" style="color:#eef2f6;text-decoration:none">www.alessandropezzali.it/OpenMixer</a></b>%EDITION%</div><div class="tags"><span>Gratuito</span><span>Open source MIT</span><span>Web Audio · MIDI</span></div></div>
 </body></html>"""
 
 def strips():
@@ -159,6 +167,11 @@ def build_body(toc_pages=None):
     main.find('nav', class_='toc').decompose()
     h1 = main.find('h1').extract()
     lead = main.find('p', class_='lead').extract()
+    applink = main.find('div', class_='applink')
+    applink = applink.extract() if applink else None
+    if applink:
+        lab = applink.find('span', class_='applink-label')
+        if lab: lab.string = "Apri l'app"  # niente emoji nel PDF
     for a in main.find_all('a', href=True):
         h = a['href']
         if h.startswith('#'): a.unwrap(); continue
@@ -181,7 +194,7 @@ def build_body(toc_pages=None):
     toc_rows = ''.join(
         f'<tr><td class="n">{i+1:02d}</td><td>{t}</td><td class="p">{(toc_pages or {}).get(i, "")}</td></tr>' for i, t in enumerate(sections))
     leadtxt = hy.inserted(lead.get_text(), hyphen='\u00ad') if lead else ''
-    toc = (f'<section class="toc-page"><h1>{h1.get_text()}</h1><p class="lead">{leadtxt}</p>'
+    toc = (f'<section class="toc-page"><h1>{h1.get_text()}</h1><p class="lead">{leadtxt}</p>{applink or ""}'
            f'<div class="toc-title">Sommario</div><table class="toc">{toc_rows}</table>'
            '<div class="toc-strip"><span style="background:#2fd27a"></span><span style="background:#2fd27a"></span><span style="background:#2fd27a"></span>'
            '<span style="background:#f5c542"></span><span style="background:#f5c542"></span><span style="background:#ff4d4d"></span></div></section>')
