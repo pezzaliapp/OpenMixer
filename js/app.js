@@ -273,11 +273,11 @@ class App {
     const af = $('#audio-files');
     $('#open-audio').addEventListener('click', () => af.click());
     af.addEventListener('change', () => { if (af.files.length) this.loadFiles([...af.files]); af.value = ''; });
-    // trascina file audio in un punto qualsiasi del banco: un canale per file
+    // file audio trascinati in un punto qualsiasi della pagina: un canale per file
     const desk = $('.desk');
-    desk.addEventListener('dragover', (e) => { e.preventDefault(); desk.classList.add('drop'); });
-    desk.addEventListener('dragleave', (e) => { if (e.target === desk || !desk.contains(e.relatedTarget)) desk.classList.remove('drop'); });
-    desk.addEventListener('drop', (e) => {
+    window.addEventListener('dragover', (e) => { e.preventDefault(); desk.classList.add('drop'); });
+    window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) desk.classList.remove('drop'); });
+    window.addEventListener('drop', (e) => {
       e.preventDefault(); desk.classList.remove('drop');
       if (e.dataTransfer.files.length) this.loadFiles([...e.dataTransfer.files]);
     });
@@ -507,6 +507,14 @@ async function boot(withDemo) {
   }
 }
 $('#start').addEventListener('click', () => boot(false));
+// Finché il mixer non è avviato, un file trascinato non deve aprirsi in una scheda di Chrome
+const preStart = (e) => { if (!document.body.classList.contains('running')) e.preventDefault(); };
+window.addEventListener('dragover', preStart);
+window.addEventListener('drop', (e) => {
+  if (document.body.classList.contains('running')) return;
+  e.preventDefault();
+  $('#splash-err').textContent = 'Prima premi «▶ Mixer vuoto», poi trascina di nuovo i file sul mixer.';
+});
 $('#start-demo').addEventListener('click', () => boot(true));
 $('#start-demo').focus();
 // Elenco demo nella schermata iniziale; ?demo=id (es. ?demo=strada-maestra) preseleziona un brano
