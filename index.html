@@ -19,7 +19,7 @@
       <select id="output" aria-label="Uscita audio"></select>
     </div>
     <div class="group">
-      <button id="demo" title="Carica la canzone demo in 5 tracce">🎵 Demo</button>
+      <select id="demo" aria-label="Scegli una demo" title="Carica una canzone demo in 5 tracce"><option value="">🎵 Demo…</option></select>
       <button id="demo-play" hidden title="Play/Stop della demo (barra spaziatrice)">▶ Play</button>
       <span id="demo-title" class="status"></span>
     </div>
@@ -59,6 +59,10 @@
       <img src="icons/icon.svg" alt="" width="72" height="72">
       <h1>OpenMixer</h1>
       <p>Mixer digitale open source nel browser. Collega microfoni, strumenti, schede audio USB e controller MIDI.</p>
+      <div class="start-row demo-pick">
+        <label for="splash-demo">Demo:</label>
+        <select id="splash-demo"></select>
+      </div>
       <div class="start-row">
         <button id="start-demo" class="big">🎵 Prova con la demo</button>
         <button id="start" class="big alt">▶ Mixer vuoto</button>

@@ -139,6 +139,8 @@ body.learning [data-cid].learn-target { outline: 2px solid var(--solo); animatio
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; max-width: 420px; text-align: center; margin: 16px; }
 .card h1 { margin: 8px 0; font-size: 26px; }
 .card p { color: var(--dim); }
+.demo-pick { margin: 4px 0 10px; align-items: center; color: var(--dim); }
+.demo-pick select { font-size: 14px; }
 .start-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0 6px; }
 .big.alt { background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
 a { color: var(--accent); }

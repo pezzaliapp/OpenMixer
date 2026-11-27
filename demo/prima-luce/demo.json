@@ -1,7 +1,12 @@
 {
+  "id": "prima-luce",
   "title": "Prima Luce",
+  "genre": "Pop",
   "bpm": 112,
+  "key": "La minore",
+  "duration": 34.285714285714285,
   "license": "CC0 1.0",
+  "author": "PezzaliApp / OpenMixer",
   "tracks": [
     {
       "file": "01-batteria.mp3",
@@ -23,7 +28,5 @@
       "file": "05-percussioni.mp3",
       "name": "Percussioni"
     }
-  ],
-  "duration": 34.285714,
-  "author": "PezzaliApp / OpenMixer"
+  ]
 }

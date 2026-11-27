@@ -1,0 +1,32 @@
+{
+  "id": "strada-maestra",
+  "title": "Strada Maestra",
+  "genre": "Rap / Hip hop (strumentale)",
+  "bpm": 88,
+  "key": "Do minore",
+  "duration": 43.636371882086166,
+  "license": "CC0 1.0",
+  "author": "PezzaliApp / OpenMixer",
+  "tracks": [
+    {
+      "file": "01-batteria.mp3",
+      "name": "Batteria"
+    },
+    {
+      "file": "02-808.mp3",
+      "name": "808"
+    },
+    {
+      "file": "03-piano.mp3",
+      "name": "Piano"
+    },
+    {
+      "file": "04-hook.mp3",
+      "name": "Hook"
+    },
+    {
+      "file": "05-vinile-e-fx.mp3",
+      "name": "Vinile e FX"
+    }
+  ]
+}

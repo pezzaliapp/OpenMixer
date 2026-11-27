@@ -71,12 +71,14 @@ class App {
   }
 
   // ---------- Demo multitraccia ----------
-  async loadDemo() {
+  async loadDemo(id) {
     const btn = $('#demo');
     btn.disabled = true;
     this.toast('Caricamento demo…');
     try {
-      const base = new URL('demo/', location.href);
+      const songs = await loadDemoIndex();
+      const song = songs.find((s) => s.id === id) || songs[0];
+      const base = new URL(`demo/${song.id}/`, location.href);
       const meta = await (await fetch(new URL('demo.json', base))).json();
       const buffers = await Promise.all(meta.tracks.map(async (t) => {
         const data = await (await fetch(new URL(t.file, base))).arrayBuffer();
@@ -94,7 +96,8 @@ class App {
       Object.values(this.master.c).forEach((c) => c.reset());
       this.demoMeta = meta;
       $('#demo-play').hidden = false;
-      $('#demo-title').textContent = `«${meta.title}» · ${meta.bpm} BPM`;
+      $('#demo-title').textContent = `«${meta.title}» · ${meta.genre} · ${meta.bpm} BPM`;
+      btn.value = song.id;
       this.toast(`Demo «${meta.title}» caricata: ${meta.tracks.length} tracce. Premi ▶ o la barra spaziatrice`);
       return true;
     } catch (err) {
@@ -178,7 +181,16 @@ class App {
       ch.el.scrollIntoView({ behavior: 'smooth', inline: 'end' });
     });
     $('#perm').addEventListener('click', () => this.askInputPermission());
-    $('#demo').addEventListener('click', () => this.loadDemo());
+    const demoSel = $('#demo');
+    loadDemoIndex().then((songs) => {
+      demoSel.innerHTML = '<option value="">🎵 Demo…</option>' +
+        songs.map((s) => `<option value="${s.id}">🎵 ${s.title} · ${s.genre}</option>`).join('');
+      if (this.demoMeta) demoSel.value = this.demoMeta.id;
+    }).catch(() => {});
+    demoSel.addEventListener('change', async () => {
+      if (!demoSel.value) return;
+      if (await this.loadDemo(demoSel.value)) this.playDemo();
+    });
     $('#demo-play').addEventListener('click', () => this.toggleDemo());
     document.addEventListener('keydown', (e) => {
       if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;
@@ -351,6 +363,12 @@ class App {
   }
 }
 
+let demoIndexPromise = null;
+function loadDemoIndex() {
+  demoIndexPromise ??= fetch(new URL('demo/index.json', location.href)).then((r) => r.json()).then((j) => j.songs);
+  return demoIndexPromise;
+}
+
 function stampOf(d) {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -376,9 +394,10 @@ window.openMixer = app; // utile per debug dalla console
 async function boot(withDemo) {
   $('#start').disabled = $('#start-demo').disabled = true;
   try {
+    const demoId = $('#splash-demo').value;
     await app.start();
     $('#splash').remove();
-    if (withDemo && (await app.loadDemo())) app.playDemo();
+    if (withDemo && (await app.loadDemo(demoId))) app.playDemo();
   } catch (err) {
     $('#start').disabled = $('#start-demo').disabled = false;
     $('#splash-err').textContent = 'Errore di avvio: ' + err.message;
@@ -388,6 +407,13 @@ async function boot(withDemo) {
 $('#start').addEventListener('click', () => boot(false));
 $('#start-demo').addEventListener('click', () => boot(true));
 $('#start-demo').focus();
+// Elenco demo nella schermata iniziale; ?demo=id (es. ?demo=strada-maestra) preseleziona un brano
+loadDemoIndex().then((songs) => {
+  const want = new URLSearchParams(location.search).get('demo');
+  const sel = $('#splash-demo');
+  sel.innerHTML = songs.map((s) => `<option value="${s.id}">${s.title} — ${s.genre}, ${s.bpm} BPM</option>`).join('');
+  if (songs.some((s) => s.id === want)) sel.value = want;
+}).catch(() => { $('.demo-pick').hidden = true; });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

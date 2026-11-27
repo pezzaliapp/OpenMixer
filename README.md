@@ -8,7 +8,10 @@ Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, agg
 ---
 
 📖 **Guida:** [online](https://www.alessandropezzali.it/OpenMixer/guida.html) · [PDF](docs/Guida-OpenMixer.pdf)
-🎵 **Demo multitraccia:** apri [il mixer con la demo](https://www.alessandropezzali.it/OpenMixer/?demo) — 5 tracce originali («Prima Luce», CC0) da mixare.
+🎵 **Demo multitraccia** (brani originali in 5 tracce, pubblico dominio CC0):
+[Prima Luce · pop](https://www.alessandropezzali.it/OpenMixer/?demo=prima-luce) ·
+[Strada Maestra · rap](https://www.alessandropezzali.it/OpenMixer/?demo=strada-maestra) ·
+[Notte Elettrica · house](https://www.alessandropezzali.it/OpenMixer/?demo=notte-elettrica)
 
 ## ✨ Funzioni
 
@@ -76,8 +79,9 @@ js/recorder-worklet.js   cattura audio per la registrazione
 sw.js, manifest.webmanifest   app installabile / offline
 guida.html               guida online
 docs/Guida-OpenMixer.pdf guida in PDF (rigenerabile con tools/build-pdf.py)
-demo/                    demo «Prima Luce» in 5 tracce MP3 (CC0) + demo.json
-demo/genera-demo.py      script che sintetizza la demo
+demo/index.json          elenco delle demo
+demo/<brano>/            5 tracce MP3 (CC0) + demo.json per ogni brano
+demo/genera-demo.py      script che compone e sintetizza le demo
 ```
 
 Catena del canale:

@@ -132,7 +132,7 @@ body { width:210mm; height:297mm; overflow:hidden; font-family:'Inter',sans-seri
 </style></head><body>
 <div class="top"><span>Mixer digitale open source</span><span class="rec">Guida all'uso</span></div>
 <div class="title"><div class="kick">Manuale utente</div><h1>Open<b>Mixer</b></h1>
-<p>Dal primo avvio al collegamento di microfoni, schede audio e controller MIDI. Con esercizi sulla demo multitraccia «Prima Luce».</p></div>
+<p>Dal primo avvio al collegamento di microfoni, schede audio e controller MIDI. Con tre demo multitraccia (pop, rap e house) ed esercizi pratici.</p></div>
 <div class="desk">%STRIPS%</div>
 <div class="bottom"><div><b>www.alessandropezzali.it/OpenMixer</b>%EDITION%</div><div class="tags"><span>Gratuito</span><span>Open source MIT</span><span>Web Audio · MIDI</span></div></div>
 </body></html>"""
@@ -187,7 +187,7 @@ def build_body(toc_pages=None):
            '<span style="background:#f5c542"></span><span style="background:#f5c542"></span><span style="background:#ff4d4d"></span></div></section>')
     end = ('<p class="endnote">OpenMixer è software libero con licenza MIT. Codice sorgente: '
            '<a href="https://github.com/pezzaliapp/OpenMixer">github.com/pezzaliapp/OpenMixer</a>. '
-           f'La demo «Prima Luce» è in pubblico dominio (CC0). {EDITION}.</p>')
+           f'Le demo sono in pubblico dominio (CC0). {EDITION}.</p>')
     html = (f'<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Guida di OpenMixer</title><style>{CSS}</style></head>'
             f'<body>{toc}{main.decode_contents()}{end}</body></html>')
     return html, sections

@@ -1,0 +1,32 @@
+{
+  "id": "notte-elettrica",
+  "title": "Notte Elettrica",
+  "genre": "House / Elettronica",
+  "bpm": 124,
+  "key": "Re minore",
+  "duration": 30.967732426303854,
+  "license": "CC0 1.0",
+  "author": "PezzaliApp / OpenMixer",
+  "tracks": [
+    {
+      "file": "01-cassa.mp3",
+      "name": "Cassa"
+    },
+    {
+      "file": "02-percussioni.mp3",
+      "name": "Percussioni"
+    },
+    {
+      "file": "03-basso.mp3",
+      "name": "Basso"
+    },
+    {
+      "file": "04-accordi.mp3",
+      "name": "Accordi"
+    },
+    {
+      "file": "05-arpeggio.mp3",
+      "name": "Arpeggio"
+    }
+  ]
+}
