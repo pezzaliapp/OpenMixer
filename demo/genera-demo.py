@@ -268,6 +268,9 @@ def notte_elettrica():
 
 if __name__ == '__main__':
     songs = [prima_luce(), strada_maestra(), notte_elettrica()]
-    index = {'songs': [{k: m[k] for k in ('id', 'title', 'genre', 'bpm', 'key')} for m in songs]}
-    json.dump(index, open(os.path.join(HERE, 'index.json'), 'w'), ensure_ascii=False, indent=2)
+    path = os.path.join(HERE, 'index.json')
+    old = json.load(open(path))['songs'] if os.path.exists(path) else []
+    mine = [{**{k: m[k] for k in ('id', 'title', 'genre', 'bpm', 'key')}, 'collection': 'OpenMixer'} for m in songs]
+    ids = {m['id'] for m in mine}
+    json.dump({'songs': mine + [o for o in old if o['id'] not in ids]}, open(path, 'w'), ensure_ascii=False, indent=2)
     print('indice scritto:', [m['id'] for m in songs])

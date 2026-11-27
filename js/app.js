@@ -92,6 +92,7 @@ class App {
         ch.name = t.name;
         ch.el.querySelector('.ch-name').value = t.name;
         ch.setBuffer(buffers[i], meta.duration);
+        if (typeof t.pan === 'number') ch.c.pan.set(t.pan);
       });
       Object.values(this.master.c).forEach((c) => c.reset());
       this.demoMeta = meta;
@@ -183,8 +184,7 @@ class App {
     $('#perm').addEventListener('click', () => this.askInputPermission());
     const demoSel = $('#demo');
     loadDemoIndex().then((songs) => {
-      demoSel.innerHTML = '<option value="">🎵 Demo…</option>' +
-        songs.map((s) => `<option value="${s.id}">🎵 ${s.title} · ${s.genre}</option>`).join('');
+      demoSel.innerHTML = '<option value="">🎵 Demo…</option>' + demoOptions(songs, (s) => `${s.title} · ${s.genre}`);
       if (this.demoMeta) demoSel.value = this.demoMeta.id;
     }).catch(() => {});
     demoSel.addEventListener('change', async () => {
@@ -363,6 +363,19 @@ class App {
   }
 }
 
+const COLLECTIONS = { OpenMixer: 'Brani OpenMixer', DrumAPPBass: 'Groove da DrumAPPBass' };
+function demoOptions(songs, label) {
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const groups = new Map();
+  for (const s of songs) {
+    const c = s.collection || 'OpenMixer';
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push(s);
+  }
+  return [...groups].map(([c, list]) => `<optgroup label="${esc(COLLECTIONS[c] || c)}">` +
+    list.map((s) => `<option value="${s.id}">${esc(label(s))}</option>`).join('') + '</optgroup>').join('');
+}
+
 let demoIndexPromise = null;
 function loadDemoIndex() {
   demoIndexPromise ??= fetch(new URL('demo/index.json', location.href)).then((r) => r.json()).then((j) => j.songs);
@@ -411,7 +424,7 @@ $('#start-demo').focus();
 loadDemoIndex().then((songs) => {
   const want = new URLSearchParams(location.search).get('demo');
   const sel = $('#splash-demo');
-  sel.innerHTML = songs.map((s) => `<option value="${s.id}">${s.title} — ${s.genre}, ${s.bpm} BPM</option>`).join('');
+  sel.innerHTML = demoOptions(songs, (s) => `${s.title} — ${s.genre}, ${s.bpm} BPM`);
   if (songs.some((s) => s.id === want)) sel.value = want;
 }).catch(() => { $('.demo-pick').hidden = true; });
 

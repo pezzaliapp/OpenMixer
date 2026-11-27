@@ -1,0 +1,34 @@
+{
+  "id": "dab-onedrop",
+  "title": "Reggae One-drop",
+  "genre": "Reggae",
+  "bpm": 80,
+  "key": "La minore",
+  "duration": 12,
+  "collection": "DrumAPPBass",
+  "source": "https://github.com/pezzaliapp/DrumAPPBass/blob/main/examples/demo-bass-onedrop.json",
+  "license": "MIT",
+  "author": "PezzaliApp / DrumAPPBass",
+  "tracks": [
+    {
+      "file": "01-cassa.mp3",
+      "name": "Cassa",
+      "pan": 0.0
+    },
+    {
+      "file": "02-rullante-e-clap.mp3",
+      "name": "Rullante e clap",
+      "pan": 0.0
+    },
+    {
+      "file": "03-charleston.mp3",
+      "name": "Charleston",
+      "pan": 0.3
+    },
+    {
+      "file": "05-basso.mp3",
+      "name": "Basso",
+      "pan": 0.0
+    }
+  ]
+}

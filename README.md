@@ -12,6 +12,7 @@ Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, agg
 [Prima Luce · pop](https://www.alessandropezzali.it/OpenMixer/?demo=prima-luce) ·
 [Strada Maestra · rap](https://www.alessandropezzali.it/OpenMixer/?demo=strada-maestra) ·
 [Notte Elettrica · house](https://www.alessandropezzali.it/OpenMixer/?demo=notte-elettrica)
++ 9 groove batteria+basso da [DrumAPPBass](https://github.com/pezzaliapp/DrumAPPBass) (funk, house, reggae, boom bap, trap, synthwave, synth-pop, neo-soul, dub), renderizzati con la sua sintesi originale
 
 ## ✨ Funzioni
 
@@ -81,7 +82,8 @@ guida.html               guida online
 docs/Guida-OpenMixer.pdf guida in PDF (rigenerabile con tools/build-pdf.py)
 demo/index.json          elenco delle demo
 demo/<brano>/            5 tracce MP3 (CC0) + demo.json per ogni brano
-demo/genera-demo.py      script che compone e sintetizza le demo
+demo/genera-demo.py      script che compone e sintetizza le demo OpenMixer
+tools/import-drumappbass.py  converte le demo di DrumAPPBass in tracce per OpenMixer
 ```
 
 Catena del canale:

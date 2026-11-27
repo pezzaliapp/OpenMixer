@@ -35,7 +35,7 @@ CSS = r"""
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin: 0; font: 10.2pt/1.55 'Inter', 'DejaVu Sans', sans-serif; color: #1d232b; }
 p, li, td { text-align: justify; hyphens: manual; }
-th, td:first-child { text-align: left; }
+th, td { text-align: left; }
 td strong { font-weight: inherit; }
 a { color: #1769aa; text-decoration: none; }
 code { font: 9pt 'DejaVu Sans Mono', monospace; background: #eef1f4; padding: 0 3px; border-radius: 3px; }
