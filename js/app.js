@@ -513,7 +513,7 @@ window.addEventListener('dragover', preStart);
 window.addEventListener('drop', (e) => {
   if (document.body.classList.contains('running')) return;
   e.preventDefault();
-  $('#splash-err').textContent = 'Prima premi «▶ Mixer vuoto», poi trascina di nuovo i file sul mixer.';
+  $('#splash-err').textContent = 'Prima premi «▶ Apri il mixer», poi trascina di nuovo i file sulla pagina.';
 });
 $('#start-demo').addEventListener('click', () => boot(true));
 $('#start-demo').focus();

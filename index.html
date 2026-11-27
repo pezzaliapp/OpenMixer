@@ -14,14 +14,14 @@
   <header class="toolbar">
     <div class="brand"><img src="icons/icon.svg" alt="" width="26" height="26"><span>Open<b>Mixer</b></span></div>
     <div class="group">
+      <button id="open-audio" class="primary" title="Carica uno o più file audio (MP3, WAV, FLAC, M4A…): un canale per file. Puoi anche trascinarli sul mixer.">📂 Carica file audio</button>
+      <input id="audio-files" type="file" multiple accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.aif,.aiff,.webm" hidden>
       <button id="add-ch" title="Aggiungi canale">＋ Canale</button>
       <button id="perm" title="Consenti l'accesso a microfoni e schede audio per vederne i nomi">🎤 Ingressi</button>
       <select id="output" aria-label="Uscita audio"></select>
     </div>
     <div class="group">
       <select id="demo" aria-label="Scegli una demo" title="Carica una canzone demo in 5 tracce"><option value="">🎵 Demo…</option></select>
-      <button id="open-audio" title="Carica uno o più file audio (MP3, WAV, FLAC, OGG, M4A…): un canale per file">📂 Audio</button>
-      <input id="audio-files" type="file" multiple accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.aif,.aiff,.webm" hidden>
       <button id="demo-play" hidden title="Play/Stop di tutte le tracce (barra spaziatrice)">▶ Play</button>
       <button id="loop" hidden title="Ripeti in loop">⟲</button>
       <span id="tp-time" class="status tp-time"></span>
@@ -69,8 +69,9 @@
       </div>
       <div class="start-row">
         <button id="start-demo" class="big">🎵 Prova con la demo</button>
-        <button id="start" class="big alt">▶ Mixer vuoto</button>
+        <button id="start" class="big alt">▶ Apri il mixer</button>
       </div>
+      <p class="hint">Per i tuoi brani: «Apri il mixer», poi <b>📂 Carica file audio</b> o trascina i file sulla pagina.</p>
       <p class="hint"><a href="guida.html" target="_blank" rel="noopener">📖 Leggi la guida</a></p>
       <p class="hint">Consiglio: usa le cuffie quando usi un microfono, per evitare il feedback (larsen).</p>
       <p id="splash-err" class="err"></p>

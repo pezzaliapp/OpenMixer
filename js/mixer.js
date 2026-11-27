@@ -102,9 +102,12 @@ export class Channel {
         </div>
         <select class="src" aria-label="Sorgente"></select>
         <select class="inch" aria-label="Canale d'ingresso" hidden></select>
+        <div class="src-extra">
+        <button class="load-btn" title="Carica un file audio su questo canale">📂 Carica file…</button>
         <div class="transport" hidden>
           <button class="icon reload" title="Carica un altro file su questo canale">📂</button>
           <span class="fname"></span>
+        </div>
         </div>
         <input type="file" class="ch-file" accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.aif,.aiff,.webm" hidden>
         <div class="row k-trim"></div>
@@ -171,6 +174,8 @@ export class Channel {
       this.$file.value = '';
     });
     el.querySelector('.reload').addEventListener('click', () => this.$file.click());
+    this.$loadBtn = el.querySelector('.load-btn');
+    this.$loadBtn.addEventListener('click', () => this.$file.click());
     el.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('drop'); });
     el.addEventListener('dragleave', () => el.classList.remove('drop'));
     el.addEventListener('drop', (e) => {
@@ -191,6 +196,7 @@ export class Channel {
       ['tone', '〰 Tono di prova 440 Hz'],
     ];
     if (!inputs.length) opts.splice(1, 0, ['dev:default', '🎤 Ingresso predefinito']);
+    this.$loadBtn.hidden = this.source.type !== 'none';
     this.$src.innerHTML = opts.map(([v, l]) => `<option value="${v}">${l.replace(/</g, '&lt;')}</option>`).join('');
     this.$src.value = this.srcValue();
     if (this.$src.value === '' ) this.$src.value = 'none';
@@ -268,6 +274,7 @@ export class Channel {
       this.app.toast(`Impossibile aprire la sorgente: ${err.message}`);
     }
     this.$src.value = this.srcValue();
+    this.$loadBtn.hidden = this.source.type !== 'none';
     this.app.changed();
   }
 
