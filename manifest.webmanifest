@@ -1,0 +1,15 @@
+{
+  "name": "OpenMixer",
+  "short_name": "OpenMixer",
+  "description": "Mixer audio digitale open source nel browser",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1318",
+  "theme_color": "#0f1318",
+  "lang": "it",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

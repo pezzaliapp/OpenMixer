@@ -1,0 +1,271 @@
+// OpenMixer — applicazione principale
+import { Engine } from './engine.js';
+import { Channel, MasterStrip } from './mixer.js';
+import { Midi } from './midi.js';
+import { onAnyChange } from './controls.js';
+
+const SCENE_KEY = 'openmixer.scene.v1';
+const $ = (s) => document.querySelector(s);
+
+class App {
+  constructor() {
+    this.engine = new Engine();
+    this.channels = [];
+    this.devices = { inputs: [], outputs: [] };
+    this.nextId = 1;
+    this.$strips = $('#strips');
+    this.$masterSlot = $('#master-slot');
+  }
+
+  async start() {
+    await this.engine.start();
+    await this.refreshDevices();
+    navigator.mediaDevices?.addEventListener?.('devicechange', () => this.refreshDevices());
+
+    this.master = new MasterStrip(this);
+    this.$masterSlot.append(this.master.el);
+
+    if (!this.loadScene(localStorage.getItem(SCENE_KEY))) {
+      for (let i = 0; i < 4; i++) this.addChannel();
+    }
+
+    this.setupToolbar();
+    this.setupMidi();
+    onAnyChange(() => this.changed());
+    requestAnimationFrame(this.loop);
+    $('#latency').textContent = `Latenza ~${Math.round(this.engine.latencyMs)} ms · ${this.engine.ctx.sampleRate} Hz`;
+    document.body.classList.add('running');
+  }
+
+  loop = (now) => {
+    for (const ch of this.channels) ch.draw(now);
+    this.master.draw(now);
+    requestAnimationFrame(this.loop);
+  };
+
+  // ---------- Canali ----------
+  addChannel(data) {
+    const id = data?.id || `ch${this.nextId}`;
+    const n = parseInt(id.slice(2), 10);
+    if (n >= this.nextId) this.nextId = n + 1;
+    const ch = new Channel(this, { id, name: data?.name || `Canale ${n}` });
+    this.channels.push(ch);
+    this.$strips.append(ch.el);
+    if (data) {
+      ch.restore(data);
+      if (data.source?.type === 'device' || data.source?.type === 'tone') ch.setSource(data.source);
+    }
+    this.updateSolo();
+    this.changed();
+    return ch;
+  }
+  removeChannel(ch) {
+    ch.destroy();
+    this.channels = this.channels.filter((c) => c !== ch);
+    this.updateSolo();
+    this.changed();
+  }
+  updateSolo() {
+    const anySolo = this.channels.some((c) => c.c.solo.on);
+    for (const c of this.channels) c.applyMute(!c.c.mute.on && (!anySolo || c.c.solo.on));
+  }
+
+  // ---------- Dispositivi ----------
+  async refreshDevices() {
+    this.devices = await this.engine.listDevices();
+    this.channels.forEach((c) => c.refreshSources());
+    const sel = $('#output');
+    if (!sel) return;
+    const cur = sel.value;
+    const outs = this.devices.outputs;
+    sel.innerHTML = outs.length
+      ? outs.map((d, i) => `<option value="${d.deviceId}">🔊 ${(d.label || 'Uscita ' + (i + 1)).replace(/</g, '&lt;')}</option>`).join('')
+      : '<option value="default">🔊 Uscita predefinita</option>';
+    if (cur) sel.value = cur;
+    sel.disabled = !this.engine.canChooseOutput;
+    sel.title = this.engine.canChooseOutput ? 'Scheda audio di uscita' : 'Scelta uscita non supportata da questo browser (usa Chrome/Edge)';
+  }
+  async askInputPermission() {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+      await this.refreshDevices();
+      this.toast(`Trovati ${this.devices.inputs.length} ingressi e ${this.devices.outputs.length} uscite`);
+    } catch (err) {
+      this.toast('Accesso agli ingressi negato: ' + err.message);
+    }
+  }
+
+  // ---------- Scene ----------
+  serialize() {
+    return { app: 'OpenMixer', version: 1, channels: this.channels.map((c) => c.serialize()), master: this.master.serialize() };
+  }
+  changed() {
+    clearTimeout(this._saveT);
+    this._saveT = setTimeout(() => {
+      if (this.master) localStorage.setItem(SCENE_KEY, JSON.stringify(this.serialize()));
+    }, 400);
+  }
+  loadScene(json) {
+    if (!json) return false;
+    let data;
+    try { data = typeof json === 'string' ? JSON.parse(json) : json; } catch { return false; }
+    if (data?.app !== 'OpenMixer' || !Array.isArray(data.channels)) return false;
+    [...this.channels].forEach((c) => this.removeChannel(c));
+    this.nextId = 1;
+    data.channels.forEach((c) => this.addChannel(c));
+    this.master.restore(data.master);
+    return true;
+  }
+
+  // ---------- Barra strumenti ----------
+  setupToolbar() {
+    $('#add-ch').addEventListener('click', () => {
+      const ch = this.addChannel();
+      ch.el.scrollIntoView({ behavior: 'smooth', inline: 'end' });
+    });
+    $('#perm').addEventListener('click', () => this.askInputPermission());
+    $('#output').addEventListener('change', async (e) => {
+      try { await this.engine.setOutput(e.target.value); this.toast('Uscita cambiata'); }
+      catch (err) { this.toast(err.message); }
+    });
+
+    const rec = $('#rec');
+    let t0 = 0, timer = 0;
+    rec.addEventListener('click', async () => {
+      if (!rec.classList.contains('on')) {
+        try { this.engine.startRecording(); } catch (err) { this.toast(err.message); return; }
+        rec.classList.add('on');
+        t0 = performance.now();
+        timer = setInterval(() => {
+          const s = Math.floor((performance.now() - t0) / 1000);
+          rec.textContent = `■ ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        }, 250);
+      } else {
+        clearInterval(timer);
+        rec.classList.remove('on');
+        rec.textContent = '● REC';
+        const blob = await this.engine.stopRecording();
+        const d = new Date();
+        const stamp = d.toISOString().slice(0, 19).replace(/[-:T]/g, '');
+        download(blob, `openmixer-${stamp}.wav`);
+        this.toast(`Registrazione salvata (${(blob.size / 1048576).toFixed(1)} MB)`);
+      }
+    });
+
+    $('#save').addEventListener('click', () => {
+      download(new Blob([JSON.stringify(this.serialize(), null, 2)], { type: 'application/json' }), 'scena-openmixer.json');
+    });
+    const load = $('#load-file');
+    $('#load').addEventListener('click', () => load.click());
+    load.addEventListener('change', async () => {
+      const f = load.files[0];
+      if (!f) return;
+      if (this.loadScene(await f.text())) this.toast('Scena caricata');
+      else this.toast('File di scena non valido');
+      load.value = '';
+    });
+    $('#reset').addEventListener('click', () => {
+      if (!confirmReset()) return;
+      [...this.channels].forEach((c) => this.removeChannel(c));
+      this.nextId = 1;
+      for (let i = 0; i < 4; i++) this.addChannel();
+      Object.values(this.master.c).forEach((c) => c.reset());
+    });
+  }
+
+  // ---------- MIDI ----------
+  setupMidi() {
+    const status = $('#midi-status');
+    const learnBtn = $('#learn');
+    const midi = (this.midi = new Midi({
+      onStatus: (txt, ok) => { status.textContent = txt; status.classList.toggle('ok', ok); },
+      onMessage: (key, val) => {
+        status.dataset.last = `${key} = ${Math.round(val * 127)}`;
+        status.classList.add('blink');
+        clearTimeout(this._blink);
+        this._blink = setTimeout(() => status.classList.remove('blink'), 80);
+      },
+    }));
+    const markMapped = () => {
+      const ids = midi.mappedIds();
+      document.querySelectorAll('[data-cid]').forEach((el) => el.classList.toggle('mapped', ids.has(el.dataset.cid)));
+    };
+    midi.onLearned = (id, key) => {
+      document.querySelectorAll('.learn-target').forEach((el) => el.classList.remove('learn-target'));
+      markMapped();
+      this.toast(`Assegnato ${key} → ${id}`);
+    };
+    learnBtn.addEventListener('click', () => {
+      midi.learning = !midi.learning;
+      midi.target = null;
+      learnBtn.classList.toggle('on', midi.learning);
+      document.body.classList.toggle('learning', midi.learning);
+      document.querySelectorAll('.learn-target').forEach((el) => el.classList.remove('learn-target'));
+      markMapped();
+      if (midi.learning) this.toast('MIDI Learn: clicca un controllo, poi muovi il controller. Canc = elimina assegnazione');
+    });
+    // In modalità learn, il clic seleziona il controllo invece di muoverlo
+    document.addEventListener('pointerdown', (e) => {
+      if (!midi.learning) return;
+      const el = e.target.closest('[data-cid]');
+      if (!el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      document.querySelectorAll('.learn-target').forEach((x) => x.classList.remove('learn-target'));
+      el.classList.add('learn-target');
+      midi.target = el.dataset.cid;
+    }, true);
+    document.addEventListener('click', (e) => {
+      if (midi.learning && e.target.closest('[data-cid]')) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (midi.learning && midi.target && (e.key === 'Delete' || e.key === 'Backspace')) {
+        midi.clearFor(midi.target);
+        markMapped();
+        this.toast('Assegnazione MIDI eliminata');
+      }
+      if (e.key === 'Escape' && midi.learning) learnBtn.click();
+    });
+    $('#midi-clear').addEventListener('click', () => { midi.clearAll(); markMapped(); this.toast('Tutte le assegnazioni MIDI eliminate'); });
+    midi.init().then(markMapped);
+  }
+
+  toast(msg) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    $('#toasts').append(t);
+    setTimeout(() => t.classList.add('out'), 3200);
+    setTimeout(() => t.remove(), 3700);
+  }
+}
+
+function confirmReset() { return window.confirm('Ripristinare il mixer? Canali e impostazioni torneranno ai valori iniziali.'); }
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+const app = new App();
+window.openMixer = app; // utile per debug dalla console
+$('#start').addEventListener('click', async () => {
+  $('#start').disabled = true;
+  try {
+    await app.start();
+    $('#splash').remove();
+  } catch (err) {
+    $('#start').disabled = false;
+    $('#splash-err').textContent = 'Errore di avvio: ' + err.message;
+    console.error(err);
+  }
+});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

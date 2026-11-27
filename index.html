@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OpenMixer — mixer digitale open source</title>
+  <meta name="description" content="Mixer audio digitale gratuito e open source che funziona nel browser: ingressi reali, EQ, riverbero, compressore, registrazione WAV e controller MIDI.">
+  <meta name="theme-color" content="#0f1318">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><img src="icons/icon.svg" alt="" width="26" height="26"><span>Open<b>Mixer</b></span></div>
+    <div class="group">
+      <button id="add-ch" title="Aggiungi canale">＋ Canale</button>
+      <button id="perm" title="Consenti l'accesso a microfoni e schede audio per vederne i nomi">🎤 Ingressi</button>
+      <select id="output" aria-label="Uscita audio"></select>
+    </div>
+    <div class="group">
+      <button id="rec" class="rec" title="Registra l'uscita master in WAV">● REC</button>
+      <button id="save" title="Scarica la scena (JSON)">💾 Salva</button>
+      <button id="load" title="Carica una scena">📂 Apri</button>
+      <input id="load-file" type="file" accept="application/json,.json" hidden>
+      <button id="reset" title="Ripristina il mixer">↺</button>
+    </div>
+    <div class="group">
+      <button id="learn" title="Assegna i controlli a un controller MIDI">🎛 MIDI Learn</button>
+      <button id="midi-clear" title="Elimina tutte le assegnazioni MIDI">✕ MIDI</button>
+      <span id="midi-status" class="status">MIDI…</span>
+    </div>
+    <span id="latency" class="status"></span>
+  </header>
+
+  <main class="desk">
+    <div id="strips" class="strips"></div>
+    <div id="master-slot" class="master-slot"></div>
+  </main>
+
+  <div id="splash" class="splash">
+    <div class="card">
+      <img src="icons/icon.svg" alt="" width="72" height="72">
+      <h1>OpenMixer</h1>
+      <p>Mixer digitale open source nel browser. Collega microfoni, strumenti, schede audio USB e controller MIDI.</p>
+      <button id="start" class="big">▶ Avvia il mixer</button>
+      <p class="hint">Consiglio: usa le cuffie quando usi un microfono, per evitare il feedback (larsen).</p>
+      <p id="splash-err" class="err"></p>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
