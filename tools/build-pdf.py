@@ -63,14 +63,12 @@ h2 { break-after: avoid; page-break-after: avoid; margin: 10mm 0 6mm; padding: 4
 h2.first { margin-top: 0; }
 h2.newpage { page-break-before: always; margin-top: 0; }
 h2 .num { position: absolute; left: 4.5mm; top: 50%; transform: translateY(-50%); width: 12mm; height: 9mm; border-radius: 1.5mm;
-          background: #0b0e12; color: #f5b335; font: 700 13pt 'DejaVu Sans Mono', monospace; display: flex; align-items: center; justify-content: center;
-          box-shadow: inset 0 0 0 .3mm #313b47; }
+          background: #0b0e12; color: #f5b335; font: 700 13pt 'DejaVu Sans Mono', monospace; display: flex; align-items: center; justify-content: center; }
 h2 .leds { position: absolute; right: 5mm; top: 50%; transform: translateY(-50%); display: flex; gap: 1mm; }
 h2 .leds i { width: 1.6mm; height: 5mm; border-radius: .4mm; background: #2fd27a; }
 h2 .leds i:nth-child(n+5) { background: #f5c542; } h2 .leds i:nth-child(7) { background: #ff4d4d; } h2 .leds i.off { background: #2b333d; }
 h3 { font: 700 11.5pt 'Inter'; margin: 6mm 0 2mm; page-break-after: avoid; color: #141920; }
-h3::before { content: ''; display: inline-block; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #2fd27a;
-             box-shadow: 0 0 1.5mm #2fd27a; margin-right: 2.2mm; vertical-align: .3mm; }
+h3::before { content: ''; display: inline-block; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #2fd27a; margin-right: 2.2mm; vertical-align: .3mm; }
 
 /* --- tabelle stile rack --- */
 table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.3pt; page-break-inside: auto; }
@@ -86,13 +84,13 @@ td:first-child { font-weight: 600; color: #141920; }
 .tip { background: #eaf8f0; border-left: 1.4mm solid #2fd27a; }
 .warn { background: #fff5dc; border-left: 1.4mm solid #f5b335; }
 .chain { font: 8.8pt 'DejaVu Sans Mono', monospace; background: #0d1116; color: #59e39a; padding: 3mm 4mm; border-radius: 1.8mm;
-         text-align: left; border: .4mm solid #2a333e; box-shadow: inset 0 0 3mm #000; }
+         text-align: left; border: .4mm solid #2a333e; }
 .btn { display: inline-block; font: 600 8.3pt 'Inter'; background: linear-gradient(#3a4451, #232a33); color: #f1f4f7;
        border-radius: 1.2mm; padding: .1mm 1.8mm; border: .2mm solid #11161c; white-space: nowrap; }
 kbd { font: 600 8.3pt 'Inter'; background: #f3f5f7; border: .3mm solid #b9c2cc; border-bottom-width: .8mm; border-radius: 1mm; padding: 0 1.5mm; }
 .ex { border: .3mm solid #d7dde4; border-radius: 2mm; padding: 0 4mm 1mm; margin: 4mm 0; page-break-inside: avoid; position: relative; overflow: hidden; }
 .ex::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1.4mm; background: linear-gradient(#2fd27a, #f5c542 70%, #ff4d4d); }
-.ex h3 { margin-top: 3.5mm; } .ex h3::before { background: #4fb3ff; box-shadow: 0 0 1.5mm #4fb3ff; }
+.ex h3 { margin-top: 3.5mm; } .ex h3::before { background: #4fb3ff; }
 ol, ul { padding-left: 6mm; } li { margin-bottom: 1.2mm; }
 ol.steps { counter-reset: s; list-style: none; padding-left: 0; }
 ol.steps > li { counter-increment: s; position: relative; padding-left: 9mm; }
@@ -109,7 +107,7 @@ body { width:210mm; height:297mm; overflow:hidden; font-family:'Inter',sans-seri
 .top { position:absolute; top:22mm; left:20mm; right:20mm; display:flex; justify-content:space-between; align-items:center;
   font: 600 9pt 'DejaVu Sans Mono',monospace; letter-spacing:2px; color:#7f8ea0; text-transform:uppercase; }
 .top .rec { color:#ff4d4d; } .top .rec::before { content:'●'; margin-right:2mm; }
-.title { position:absolute; top:46mm; left:20mm; right:20mm; }
+.title { position:absolute; top:46mm; left:20mm; right:20mm; z-index:2; }
 .title .kick { font: 700 10pt 'DejaVu Sans Mono',monospace; color:#f5b335; letter-spacing:3px; text-transform:uppercase; }
 .title h1 { font: 800 58pt/1 'Inter'; margin: 4mm 0 3mm; letter-spacing:-2px; }
 .title h1 b { color:#4fb3ff; }
@@ -118,7 +116,7 @@ body { width:210mm; height:297mm; overflow:hidden; font-family:'Inter',sans-seri
   background:#14324d; border:.4mm solid #2f6aa3; border-left:1.6mm solid #2fd27a; color:#fff; font:700 14pt 'Inter'; }
 .title a.app span { font:700 7.5pt 'DejaVu Sans Mono',monospace; letter-spacing:2px; text-transform:uppercase; color:#9fd8ff; margin-bottom:1mm; }
 .desk { position:absolute; left:20mm; right:20mm; top:136mm; height:110mm; border-radius:4mm;
-  background: linear-gradient(#1c232c,#12171d); border:.5mm solid #2c3643; box-shadow: 0 6mm 18mm #000a, inset 0 .4mm 0 #3a4655; padding:7mm 6mm; display:flex; gap:3.2mm; }
+  background: linear-gradient(#1c232c,#12171d); border:.5mm solid #2c3643; padding:7mm 6mm; display:flex; gap:3.2mm; }
 .ch { flex:1; background:linear-gradient(#202833,#171d25); border-radius:2mm; border:.3mm solid #2a3440; position:relative; display:flex; flex-direction:column; align-items:center; padding-top:3mm; }
 .ch.m { flex:1.35; border-color:#34507a; }
 .knob { width:8.5mm; height:8.5mm; border-radius:50%; background:radial-gradient(circle at 35% 30%,#56616f,#1a2028 70%); border:.5mm solid #0d1015; margin-bottom:2.4mm; position:relative; }
@@ -128,10 +126,10 @@ body { width:210mm; height:297mm; overflow:hidden; font-family:'Inter',sans-seri
 .fz { position:relative; width:100%; flex:1; margin-bottom:5mm; }
 .slot { position:absolute; left:38%; top:0; bottom:0; width:1.1mm; background:#07090c; border-radius:.5mm; }
 .cap { position:absolute; left:calc(38% - 3.4mm); width:7.8mm; height:4.6mm; border-radius:.7mm; top:var(--y);
-  background:linear-gradient(#e4e8ed,#9aa4b1 45%,#2b3440 48%,#2b3440 52%,#9aa4b1 55%,#e4e8ed); box-shadow:0 .8mm 1.5mm #000a; }
+  background:linear-gradient(#e4e8ed,#9aa4b1 45%,#2b3440 48%,#2b3440 52%,#9aa4b1 55%,#e4e8ed); }
 .vu { position:absolute; right:14%; bottom:0; width:1.5mm; height:100%; display:flex; flex-direction:column-reverse; gap:.45mm; }
 .vu i { height:1.6mm; border-radius:.3mm; background:#222a33; }
-.vu i.g { background:#2fd27a; box-shadow:0 0 1.2mm #2fd27a; } .vu i.y { background:#f5c542; box-shadow:0 0 1.2mm #f5c542; } .vu i.r { background:#ff4d4d; box-shadow:0 0 1.2mm #ff4d4d; }
+.vu i.g { background:#2fd27a; } .vu i.y { background:#f5c542; } .vu i.r { background:#ff4d4d; }
 .lbl { position:absolute; bottom:1.2mm; font:600 5.5pt 'DejaVu Sans Mono',monospace; color:#7f8ea0; letter-spacing:.5px; }
 .bottom { position:absolute; left:20mm; right:20mm; bottom:20mm; display:flex; justify-content:space-between; align-items:flex-end; font-size:9.5pt; color:#8d9bab; }
 .bottom b { color:#eef2f6; font-weight:600; display:block; font-size:11pt; margin-bottom:1mm; }
