@@ -9,7 +9,7 @@ Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, agg
 
 ---
 
-📖 **Guida:** [online](https://www.alessandropezzali.it/OpenMixer/guida.html) · [PDF](docs/Guida-OpenMixer.pdf)
+📖 **Guida:** [online](https://www.alessandropezzali.it/OpenMixer/guida.html) · [PDF](https://www.alessandropezzali.it/OpenMixer/pdf/)
 🎵 **Demo multitraccia** (brani originali in 5 tracce, pubblico dominio CC0):
 [Prima Luce · pop](https://www.alessandropezzali.it/OpenMixer/?demo=prima-luce) ·
 [Strada Maestra · rap](https://www.alessandropezzali.it/OpenMixer/?demo=strada-maestra) ·
