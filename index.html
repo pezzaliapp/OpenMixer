@@ -19,6 +19,11 @@
       <select id="output" aria-label="Uscita audio"></select>
     </div>
     <div class="group">
+      <button id="demo" title="Carica la canzone demo in 5 tracce">🎵 Demo</button>
+      <button id="demo-play" hidden title="Play/Stop della demo (barra spaziatrice)">▶ Play</button>
+      <span id="demo-title" class="status"></span>
+    </div>
+    <div class="group">
       <button id="rec" class="rec" title="Registra l'uscita master in WAV">● REC</button>
       <button id="save" title="Scarica la scena (JSON)">💾 Salva</button>
       <button id="load" title="Carica una scena">📂 Apri</button>
@@ -30,6 +35,7 @@
       <button id="midi-clear" title="Elimina tutte le assegnazioni MIDI">✕ MIDI</button>
       <span id="midi-status" class="status">MIDI…</span>
     </div>
+    <a class="help" href="guida.html" target="_blank" rel="noopener">❓ Guida</a>
     <span id="latency" class="status"></span>
   </header>
 
@@ -43,7 +49,11 @@
       <img src="icons/icon.svg" alt="" width="72" height="72">
       <h1>OpenMixer</h1>
       <p>Mixer digitale open source nel browser. Collega microfoni, strumenti, schede audio USB e controller MIDI.</p>
-      <button id="start" class="big">▶ Avvia il mixer</button>
+      <div class="start-row">
+        <button id="start-demo" class="big">🎵 Prova con la demo</button>
+        <button id="start" class="big alt">▶ Mixer vuoto</button>
+      </div>
+      <p class="hint"><a href="guida.html" target="_blank" rel="noopener">📖 Leggi la guida</a></p>
       <p class="hint">Consiglio: usa le cuffie quando usi un microfono, per evitare il feedback (larsen).</p>
       <p id="splash-err" class="err"></p>
     </div>

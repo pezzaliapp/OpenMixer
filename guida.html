@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guida di OpenMixer</title>
+  <meta name="description" content="Guida completa a OpenMixer: avvio, demo, canali, master, collegamento di microfoni, schede audio e controller MIDI, registrazione ed esercizi.">
+  <meta name="theme-color" content="#0f1318">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg:#0f1318; --panel:#171c23; --line:#2a323d; --text:#e8edf3; --dim:#9aa6b5; --accent:#4fb3ff; --ok:#2fd27a; --warn:#f5c542; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 2; }
+    header .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; text-decoration: none; color: var(--text); }
+    header b { color: var(--accent); }
+    header .pdf { margin-left: auto; color: var(--text); border: 1px solid var(--line); padding: 7px 12px; border-radius: 8px; text-decoration: none; }
+    header .open { background: var(--accent); color: #04121f; padding: 8px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+    main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+    h1 { font-size: 32px; margin: 10px 0 4px; }
+    h2 { margin-top: 48px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 24px; }
+    h3 { margin-top: 28px; font-size: 18px; }
+    a { color: var(--accent); }
+    .lead { color: var(--dim); font-size: 18px; }
+    nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 20px; margin: 24px 0; }
+    nav.toc ol { margin: 6px 0; padding-left: 20px; columns: 2; column-gap: 30px; }
+    @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 15px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--dim); font-weight: 600; }
+    .tip, .warn { border-left: 4px solid var(--ok); background: #13201a; padding: 10px 14px; border-radius: 6px; margin: 14px 0; }
+    .warn { border-color: var(--warn); background: #221d0e; }
+    kbd { background: #222a34; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: 14px; }
+    .btn { display: inline-block; background: #1e252e; border: 1px solid var(--line); border-radius: 6px; padding: 0 7px; font-size: 14px; white-space: nowrap; }
+    ol.steps > li { margin-bottom: 8px; }
+    .ex { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 18px 10px; margin: 16px 0; }
+    .ex h3 { margin-top: 14px; }
+    .chain { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--panel); border: 1px solid var(--line); padding: 10px 14px; border-radius: 8px; overflow-x: auto; white-space: nowrap; }
+    footer { color: var(--dim); font-size: 14px; text-align: center; padding: 30px; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="icons/icon.svg" alt="" width="28" height="28"><span>Open<b>Mixer</b> · Guida</span></a>
+  <a class="pdf" href="docs/Guida-OpenMixer.pdf" download>📄 Scarica PDF</a>
+  <a class="open" href="./?demo">🎵 Apri il mixer con la demo</a>
+</header>
+
+<main>
+  <h1>Guida di OpenMixer</h1>
+  <p class="lead">Un mixer audio digitale gratuito e open source che funziona nel browser. Questa guida ti porta dal primo avvio fino al collegamento di microfoni, schede audio e controller MIDI veri.</p>
+
+  <nav class="toc">
+    <strong>Indice</strong>
+    <ol>
+      <li><a href="#avvio">Avvio rapido in 1 minuto</a></li>
+      <li><a href="#demo">La demo «Prima Luce»</a></li>
+      <li><a href="#interfaccia">L'interfaccia</a></li>
+      <li><a href="#canale">Il canale, controllo per controllo</a></li>
+      <li><a href="#master">La sezione master</a></li>
+      <li><a href="#hardware">Collegare microfoni e schede audio</a></li>
+      <li><a href="#midi">Controller MIDI</a></li>
+      <li><a href="#registrare">Registrare e salvare</a></li>
+      <li><a href="#esercizi">Esercizi con la demo</a></li>
+      <li><a href="#problemi">Risoluzione dei problemi</a></li>
+      <li><a href="#faq">Domande frequenti</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="avvio">1. Avvio rapido in 1 minuto</h2>
+  <ol class="steps">
+    <li>Apri <a href="./">il mixer</a> con <strong>Chrome</strong> o <strong>Edge</strong> (vanno bene anche Firefox e Safari, con qualche funzione in meno: vedi le <a href="#faq">domande frequenti</a>).</li>
+    <li>Premi <span class="btn">🎵 Prova con la demo</span>: si caricano 5 tracce e la canzone parte.</li>
+    <li>Muovi i <strong>fader</strong> (i cursori verticali) per alzare e abbassare ogni strumento. Premi <span class="btn">M</span> per silenziare un canale e <span class="btn">S</span> per ascoltarlo da solo.</li>
+    <li>Premi la <kbd>barra spaziatrice</kbd> per fermare o far ripartire la demo.</li>
+  </ol>
+  <div class="tip">💡 Su telefono e tablet puoi installare OpenMixer come app: nel menu del browser scegli <em>«Aggiungi a schermata Home»</em>. Dopo il primo caricamento funziona anche offline.</div>
+
+  <h2 id="demo">2. La demo «Prima Luce»</h2>
+  <p>È una breve canzone originale (112 BPM, circa 34 secondi, in loop) scritta apposta per OpenMixer e divisa in <strong>5 tracce separate</strong>, come in uno studio di registrazione. Ogni traccia va su un canale del mixer:</p>
+  <table>
+    <tr><th>Canale</th><th>Cosa contiene</th><th>Su cosa esercitarsi</th></tr>
+    <tr><td>Batteria</td><td>Cassa, rullante e charleston</td><td>Livello di base del mix, EQ dei bassi</td></tr>
+    <tr><td>Basso</td><td>Linea di basso sintetica</td><td>Equilibrio tra basso e cassa</td></tr>
+    <tr><td>Accordi</td><td>Tappeto armonico (Lam – Fa – Do – Sol)</td><td>Pan, riverbero, EQ per fare spazio</td></tr>
+    <tr><td>Melodia</td><td>Il tema principale</td><td>Farla emergere senza alzarla troppo</td></tr>
+    <tr><td>Percussioni</td><td>Shaker e battito di mani</td><td>Pan stereo, filtro passa-alto</td></tr>
+  </table>
+  <p>Le prime 4 battute sono un'introduzione (solo charleston, qualche colpo di cassa e accordi); poi entrano tutti gli strumenti.</p>
+  <p>Per caricare la demo in qualsiasi momento premi <span class="btn">🎵 Demo</span> nella barra in alto, poi <span class="btn">▶ Play</span>. Il link diretto da condividere è <a href="./?demo"><code>…/OpenMixer/?demo</code></a>.</p>
+  <div class="tip">📁 Le tracce sono nella cartella <code>demo/</code> del progetto in formato MP3 e sono rilasciate in pubblico dominio (CC0): puoi scaricarle, usarle e ridistribuirle liberamente. Le puoi anche caricare singolarmente su un canale con <span class="btn">🎵 File audio…</span> o trascinandole sulla strip.</div>
+
+  <h2 id="interfaccia">3. L'interfaccia</h2>
+  <h3>Barra in alto</h3>
+  <table>
+    <tr><th>Pulsante</th><th>Funzione</th></tr>
+    <tr><td><span class="btn">＋ Canale</span></td><td>Aggiunge un canale (non c'è un limite).</td></tr>
+    <tr><td><span class="btn">🎤 Ingressi</span></td><td>Chiede al browser il permesso di usare microfoni e schede audio, così il mixer ne mostra i nomi.</td></tr>
+    <tr><td><span class="btn">🔊 menu uscita</span></td><td>Sceglie dove esce l'audio: casse, cuffie, scheda audio (solo Chrome/Edge).</td></tr>
+    <tr><td><span class="btn">🎵 Demo</span> <span class="btn">▶ Play</span></td><td>Carica la demo multitraccia e la avvia o ferma.</td></tr>
+    <tr><td><span class="btn">● REC</span></td><td>Registra l'uscita master in un file WAV.</td></tr>
+    <tr><td><span class="btn">💾 Salva</span> <span class="btn">📂 Apri</span></td><td>Esporta e importa la scena (tutte le impostazioni) in un file JSON.</td></tr>
+    <tr><td><span class="btn">↺</span></td><td>Riporta il mixer allo stato iniziale.</td></tr>
+    <tr><td><span class="btn">🎛 MIDI Learn</span> <span class="btn">✕ MIDI</span></td><td>Assegna i controlli a un controller MIDI / cancella tutte le assegnazioni.</td></tr>
+  </table>
+  <p>A destra vedi la <strong>latenza</strong> stimata (il ritardo tra ingresso e uscita) e la frequenza di campionamento.</p>
+
+  <h3>Come si usano manopole e fader</h3>
+  <ul>
+    <li><strong>Manopole</strong>: clicca e trascina in su o in giù. Tieni premuto <kbd>Maiusc</kbd> per regolazioni fini. Funzionano anche la rotella del mouse e le frecce della tastiera.</li>
+    <li><strong>Fader</strong>: trascina il cursore, oppure usa la rotella.</li>
+    <li><strong>Doppio clic</strong> su qualsiasi manopola o fader lo riporta al valore iniziale.</li>
+    <li>Il <strong>nome del canale</strong> si modifica cliccandoci sopra.</li>
+  </ul>
+
+  <h2 id="canale">4. Il canale, controllo per controllo</h2>
+  <p>Il segnale attraversa la strip dall'alto verso il basso:</p>
+  <p class="chain">sorgente → Gain → HPF → EQ (alti, medi, bassi) → fader → mute/solo → pan → master &nbsp;(+ mandata al riverbero)</p>
+  <table>
+    <tr><th>Controllo</th><th>Cosa fa</th><th>Consiglio</th></tr>
+    <tr><td><strong>Sorgente</strong></td><td>Microfono/scheda audio, file audio, traccia demo o tono di prova a 440 Hz.</td><td>Il tono di prova serve a verificare che l'audio esca.</td></tr>
+    <tr><td><strong>Ingresso</strong></td><td>Con schede audio a più ingressi sceglie «Solo ingresso 1», «Solo ingresso 2»… oppure lo stereo.</td><td>Un microfono collegato all'ingresso 1 va su «Solo ingresso 1».</td></tr>
+    <tr><td><strong>Gain</strong></td><td>Guadagno d'ingresso da −24 a +24 dB.</td><td>Regolalo prima del fader: il misuratore deve stare nel verde e nel giallo, mai nel rosso.</td></tr>
+    <tr><td><strong>HPF</strong></td><td>Filtro passa-alto a 80 Hz: taglia rimbombi, colpi sul microfono e ronzii.</td><td>Attivalo su voci e su tutto ciò che non è basso o cassa.</td></tr>
+    <tr><td><strong>Alti</strong></td><td>±15 dB sopra gli 8 kHz.</td><td>Più brillantezza o meno sibili.</td></tr>
+    <tr><td><strong>Medi + Freq</strong></td><td>±15 dB su una banda che sposti tra 200 Hz e 5 kHz.</td><td>Per trovare un suono fastidioso: alza molto i medi, ruota Freq finché il fastidio è massimo, poi abbassa i medi.</td></tr>
+    <tr><td><strong>Bassi</strong></td><td>±15 dB sotto i 100 Hz.</td><td>Calore e corpo; troppi bassi impastano il mix.</td></tr>
+    <tr><td><strong>Riverb</strong></td><td>Quanto segnale mandi al riverbero (effetto «stanza/sala»).</td><td>Poco è meglio: 10–30 %.</td></tr>
+    <tr><td><strong>Pan</strong></td><td>Posizione tra sinistra (L) e destra (R).</td><td>Lascia al centro basso, cassa e voce principale.</td></tr>
+    <tr><td><strong>M / S</strong></td><td>Mute silenzia; Solo fa sentire solo i canali in solo.</td><td>Puoi mettere in solo più canali insieme.</td></tr>
+    <tr><td><strong>Fader</strong></td><td>Volume del canale, da −∞ a +10 dB. 0 dB è circa a tre quarti.</td><td>Parti con tutti i fader a 0 dB e abbassa quello che è troppo forte.</td></tr>
+    <tr><td><strong>Misuratore e CLIP</strong></td><td>Mostra il livello con picco tenuto. CLIP diventa rosso se il segnale satura.</td><td>Clicca su CLIP per spegnere la spia dopo aver abbassato il gain.</td></tr>
+  </table>
+
+  <h2 id="master">5. La sezione master</h2>
+  <p class="chain">somma dei canali → [compressore] → fader master → limiter → uscita e registrazione</p>
+  <table>
+    <tr><th>Controllo</th><th>Cosa fa</th></tr>
+    <tr><td><strong>Ritorno FX</strong></td><td>Volume generale del riverbero.</td></tr>
+    <tr><td><strong>COMP</strong> + Soglia, Ratio, Make-up</td><td>Compressore sul mix: riduce la differenza tra parti forti e deboli. Sopra la <em>soglia</em> il volume viene ridotto secondo il <em>ratio</em> (3:1 = ogni 3 dB in più ne esce 1); il <em>make-up</em> recupera il volume perso. La spia COMP si accende quando sta lavorando.</td></tr>
+    <tr><td><strong>LIMIT</strong></td><td>Limiter di sicurezza sempre attivo: impedisce all'uscita di superare circa −0,7 dBFS, così niente distorsioni digitali. Se la spia è sempre accesa, abbassa il master o i canali.</td></tr>
+    <tr><td><strong>Fader master</strong> e misuratore L/R</td><td>Volume finale e livello stereo in uscita.</td></tr>
+  </table>
+
+  <h2 id="hardware">6. Collegare microfoni e schede audio</h2>
+  <h3>Cosa ti serve</h3>
+  <ul>
+    <li><strong>Per provare</strong>: il microfono e le casse del computer o del telefono.</li>
+    <li><strong>Per suonare sul serio</strong>: una scheda audio USB (per esempio Behringer UMC22/UMC204HD, Focusrite Scarlett Solo/2i2, Steinberg UR22) con microfoni e strumenti collegati, oppure un microfono USB.</li>
+  </ul>
+  <h3>Passo passo</h3>
+  <ol class="steps">
+    <li>Collega la scheda audio al computer <em>prima</em> di aprire il mixer.</li>
+    <li>Premi <span class="btn">🎤 Ingressi</span> e, quando il browser lo chiede, consenti l'uso del microfono.</li>
+    <li>Nel menu sorgente di un canale scegli la scheda audio (🎤 + nome del dispositivo).</li>
+    <li>Se compare il menu degli ingressi, scegli <em>«Solo ingresso 1»</em>, <em>«Solo ingresso 2»</em>… a seconda di dove hai collegato il microfono o lo strumento. Per un secondo ingresso usa un secondo canale.</li>
+    <li>Parla o suona e regola il <strong>Gain</strong> finché il misuratore arriva nel giallo sui passaggi più forti.</li>
+    <li>Scegli l'uscita dal menu 🔊 (cuffie o casse collegate alla scheda).</li>
+  </ol>
+  <div class="warn">⚠️ <strong>Usa le cuffie</strong> quando hai un microfono aperto e le casse accese: altrimenti il suono delle casse rientra nel microfono e si crea il fischio (larsen). Se succede, abbassa subito il fader o premi M.</div>
+  <div class="tip">💡 OpenMixer disattiva la cancellazione dell'eco, la riduzione del rumore e il guadagno automatico del browser, così il segnale resta naturale come in un mixer vero.</div>
+
+  <h3>Latenza</h3>
+  <p>Nel browser c'è sempre un piccolo ritardo (di solito 10–50 ms). Per ridurlo: usa una scheda audio USB invece dell'audio integrato, chiudi le altre schede del browser che riproducono audio e, su Windows, usa Chrome o Edge. Per mixare brani, podcast o una band in sala va benissimo; per monitorare la propria voce in cuffia con zero ritardo è meglio il monitoraggio diretto della scheda audio.</p>
+
+  <h2 id="midi">7. Controller MIDI</h2>
+  <p>Puoi comandare OpenMixer con un controller fisico, per esempio Korg nanoKONTROL2, Akai MIDImix, Behringer X-Touch Mini, Arturia BeatStep o qualsiasi superficie che invia messaggi MIDI.</p>
+  <ol class="steps">
+    <li>Collega il controller via USB e apri (o ricarica) il mixer in Chrome o Edge. In alto deve comparire il nome del controller in verde.</li>
+    <li>Premi <span class="btn">🎛 MIDI Learn</span>: tutti i controlli assegnabili si contornano di blu.</li>
+    <li>Clicca un controllo sullo schermo (si contorna di giallo), poi muovi il fader, la manopola o il pulsante fisico. Fatto: l'assegnazione è salvata.</li>
+    <li>Ripeti per tutti i controlli che vuoi. Quelli già assegnati sono contornati di verde.</li>
+    <li>Premi di nuovo <span class="btn">🎛 MIDI Learn</span> o <kbd>Esc</kbd> per tornare a suonare.</li>
+  </ol>
+  <ul>
+    <li>Per cancellare un'assegnazione: in modalità Learn seleziona il controllo e premi <kbd>Canc</kbd>. <span class="btn">✕ MIDI</span> le cancella tutte.</li>
+    <li>Sono supportati Control Change (fader e manopole), note (pulsanti) e pitch-bend (fader motorizzati in modalità Mackie/HUI).</li>
+    <li>I pulsanti di Mute e Solo cambiano stato a ogni pressione. Se il controller ha pulsanti in modalità «toggle», impostali come «momentary» per un comportamento migliore.</li>
+    <li>Le assegnazioni restano salvate nel browser anche dopo averlo chiuso.</li>
+  </ul>
+
+  <h2 id="registrare">8. Registrare e salvare</h2>
+  <h3>Registrazione</h3>
+  <p>Premi <span class="btn">● REC</span>: il pulsante diventa rosso e mostra il tempo. Premilo di nuovo per fermare: il browser scarica un file <code>openmixer-data-ora.wav</code> (stereo, 16 bit, qualità CD), pronto per essere ascoltato, montato o caricato online. Viene registrato esattamente quello che senti dal master.</p>
+  <h3>Scene</h3>
+  <p>OpenMixer ricorda da solo le impostazioni a ogni modifica. Per conservarle o portarle su un altro computer usa <span class="btn">💾 Salva</span> (scarica un file JSON) e <span class="btn">📂 Apri</span>. Le sorgenti microfono vengono ricollegate quando apri la scena; file audio e demo vanno ricaricati.</p>
+
+  <h2 id="esercizi">9. Esercizi con la demo</h2>
+  <p>Carica la demo con <span class="btn">🎵 Demo</span> e prova questi esercizi, nell'ordine.</p>
+
+  <div class="ex">
+    <h3>Esercizio 1 · Ascoltare le tracce una per una</h3>
+    <p>Premi <span class="btn">S</span> su ogni canale, uno alla volta, per sentire cosa contiene. Poi togli tutti i solo. Ora prova il contrario: premi <span class="btn">M</span> sulla batteria e senti quanto «manca» al brano.</p>
+  </div>
+  <div class="ex">
+    <h3>Esercizio 2 · Il primo mix con i soli fader</h3>
+    <p>Abbassa tutti i fader a zero. Alza prima la batteria fino a circa −6 dB, poi il basso finché si sente bene insieme alla cassa, poi la melodia (deve essere la protagonista), infine accordi e percussioni a un livello di sottofondo. Il master deve restare quasi sempre nel verde e nel giallo.</p>
+  </div>
+  <div class="ex">
+    <h3>Esercizio 3 · Allargare lo stereo con il pan</h3>
+    <p>Lascia al centro batteria, basso e melodia. Porta gli accordi a sinistra (L30) e le percussioni a destra (R40). Ascolta in cuffia: il mix diventa più largo e ogni strumento si sente meglio.</p>
+  </div>
+  <div class="ex">
+    <h3>Esercizio 4 · Fare spazio con l'equalizzatore</h3>
+    <p>Sugli <strong>accordi</strong> attiva HPF e abbassa i Bassi di 6 dB: il basso diventa più chiaro. Sulla <strong>melodia</strong> alza i Medi di 3 dB con Freq intorno a 2k: si sente di più senza alzare il fader. Sulle <strong>percussioni</strong> attiva HPF.</p>
+  </div>
+  <div class="ex">
+    <h3>Esercizio 5 · Profondità con il riverbero</h3>
+    <p>Manda il 30 % di riverbero agli accordi e il 15 % alla melodia. Lascia batteria e basso a 0 %: restano «vicini» e puliti. Regola il Ritorno FX sul master per decidere quanto è grande la stanza.</p>
+  </div>
+  <div class="ex">
+    <h3>Esercizio 6 · Compressore e registrazione</h3>
+    <p>Attiva COMP sul master con soglia −18 e ratio 3:1, poi alza il make-up di 2–3 dB: il mix suona più compatto. Quando ti piace, premi <span class="btn">● REC</span>, lascia girare la demo per un giro intero e ferma: hai il tuo primo mix in WAV. Salva anche la scena con <span class="btn">💾 Salva</span>.</p>
+  </div>
+  <div class="ex">
+    <h3>Esercizio 7 · Suona sopra la demo</h3>
+    <p>Aggiungi un canale con <span class="btn">＋ Canale</span>, scegli il microfono o la scheda audio e canta o suona sopra la demo (con le cuffie!). Attiva HPF, aggiungi un po' di riverbero e registra il risultato.</p>
+  </div>
+
+  <h2 id="problemi">10. Risoluzione dei problemi</h2>
+  <table>
+    <tr><th>Problema</th><th>Soluzione</th></tr>
+    <tr><td>Non sento niente</td><td>Controlla il volume del computer e l'uscita scelta nel menu 🔊. Prova il «Tono di prova» su un canale. Verifica che nessun canale sia in Mute o che non ci sia un Solo attivo su un altro canale.</td></tr>
+    <tr><td>I microfoni hanno nomi generici o non compaiono</td><td>Premi <span class="btn">🎤 Ingressi</span> e consenti l'accesso. Se l'avevi negato, clicca sull'icona del lucchetto accanto all'indirizzo e riattiva il microfono.</td></tr>
+    <tr><td>La scheda audio collegata dopo non si vede</td><td>Premi di nuovo <span class="btn">🎤 Ingressi</span> o ricarica la pagina.</td></tr>
+    <tr><td>Il menu dell'uscita è grigio</td><td>Il browser non permette di sceglierla (Firefox, Safari). Usa Chrome/Edge, oppure cambia l'uscita dalle impostazioni audio del sistema.</td></tr>
+    <tr><td>Fischio forte (larsen)</td><td>Abbassa il fader del microfono, usa le cuffie, allontana il microfono dalle casse.</td></tr>
+    <tr><td>Suono distorto, spia CLIP rossa</td><td>Abbassa il <strong>Gain</strong> di quel canale (non il fader), poi clicca su CLIP per azzerarla.</td></tr>
+    <tr><td>Spia LIMIT sempre accesa</td><td>Il mix è troppo forte: abbassa un po' tutti i fader o il master.</td></tr>
+    <tr><td>Il controller MIDI non viene visto</td><td>Usa Chrome o Edge, collega il controller e ricarica la pagina. Safari non supporta il MIDI nel browser.</td></tr>
+    <tr><td>La demo non si carica</td><td>Serve la connessione la prima volta (circa 2,7 MB). Dopo il primo caricamento resta disponibile anche offline.</td></tr>
+    <tr><td>Microfono e MIDI non funzionano aprendo il file dal computer</td><td>Il browser li consente solo su <code>https://</code> o <code>localhost</code>. Usa il sito online oppure avvia un server locale (vedi il README).</td></tr>
+  </table>
+
+  <h2 id="faq">11. Domande frequenti</h2>
+  <h3>È davvero gratuito?</h3>
+  <p>Sì. OpenMixer è open source (licenza MIT), non usa servizi esterni, non richiede account, non ha pubblicità né abbonamenti. Gli unici costi possibili riguardano l'hardware che decidi di collegare.</p>
+  <h3>I miei suoni vengono inviati da qualche parte?</h3>
+  <p>No. Tutto l'audio viene elaborato sul tuo dispositivo, dentro il browser. Le impostazioni sono salvate solo nel tuo browser.</p>
+  <h3>Quali browser funzionano?</h3>
+  <table>
+    <tr><th></th><th>Audio e demo</th><th>Scelta uscita</th><th>MIDI</th></tr>
+    <tr><td>Chrome / Edge (computer e Android)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Firefox</td><td>✅</td><td>—</td><td>✅ (con conferma)</td></tr>
+    <tr><td>Safari (Mac, iPhone, iPad)</td><td>✅</td><td>—</td><td>—</td></tr>
+  </table>
+  <h3>Quanti canali posso usare?</h3>
+  <p>Non c'è un limite fisso: dipende dalla potenza del dispositivo. Su un computer recente decine di canali funzionano senza problemi.</p>
+  <h3>Posso modificarlo o usarlo nel mio progetto?</h3>
+  <p>Sì, la licenza MIT lo permette, anche per uso commerciale. Il codice è su <a href="https://github.com/pezzaliapp/OpenMixer">github.com/pezzaliapp/OpenMixer</a>: segnalazioni e contributi sono benvenuti.</p>
+</main>
+
+<footer>
+  OpenMixer · open source con licenza MIT · <a href="https://github.com/pezzaliapp/OpenMixer">codice su GitHub</a> · demo «Prima Luce» in pubblico dominio (CC0)
+</footer>
+</body>
+</html>

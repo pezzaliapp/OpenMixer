@@ -70,6 +70,59 @@ class App {
     for (const c of this.channels) c.applyMute(!c.c.mute.on && (!anySolo || c.c.solo.on));
   }
 
+  // ---------- Demo multitraccia ----------
+  async loadDemo() {
+    const btn = $('#demo');
+    btn.disabled = true;
+    this.toast('Caricamento demo…');
+    try {
+      const base = new URL('demo/', location.href);
+      const meta = await (await fetch(new URL('demo.json', base))).json();
+      const buffers = await Promise.all(meta.tracks.map(async (t) => {
+        const data = await (await fetch(new URL(t.file, base))).arrayBuffer();
+        return this.engine.ctx.decodeAudioData(data);
+      }));
+      this.stopDemo();
+      [...this.channels].forEach((c) => this.removeChannel(c));
+      this.nextId = 1;
+      meta.tracks.forEach((t, i) => {
+        const ch = this.addChannel();
+        ch.name = t.name;
+        ch.el.querySelector('.ch-name').value = t.name;
+        ch.setBuffer(buffers[i], meta.duration);
+      });
+      Object.values(this.master.c).forEach((c) => c.reset());
+      this.demoMeta = meta;
+      $('#demo-play').hidden = false;
+      $('#demo-title').textContent = `«${meta.title}» · ${meta.bpm} BPM`;
+      this.toast(`Demo «${meta.title}» caricata: ${meta.tracks.length} tracce. Premi ▶ o la barra spaziatrice`);
+      return true;
+    } catch (err) {
+      this.toast('Impossibile caricare la demo: ' + err.message);
+      return false;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  playDemo() {
+    const when = this.engine.ctx.currentTime + 0.1;
+    this.channels.forEach((c) => c.playBuffer(when));
+    this.demoPlaying = true;
+    $('#demo-play').textContent = '■ Stop';
+    $('#demo-play').classList.add('on');
+  }
+  stopDemo() {
+    this.channels.forEach((c) => c.stopBuffer());
+    this.demoPlaying = false;
+    const b = $('#demo-play');
+    b.textContent = '▶ Play';
+    b.classList.remove('on');
+  }
+  toggleDemo() {
+    if (!this.channels.some((c) => c.buffer)) return;
+    this.demoPlaying ? this.stopDemo() : this.playDemo();
+  }
+
   // ---------- Dispositivi ----------
   async refreshDevices() {
     this.devices = await this.engine.listDevices();
@@ -125,6 +178,13 @@ class App {
       ch.el.scrollIntoView({ behavior: 'smooth', inline: 'end' });
     });
     $('#perm').addEventListener('click', () => this.askInputPermission());
+    $('#demo').addEventListener('click', () => this.loadDemo());
+    $('#demo-play').addEventListener('click', () => this.toggleDemo());
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;
+      e.preventDefault();
+      this.toggleDemo();
+    });
     $('#output').addEventListener('change', async (e) => {
       try { await this.engine.setOutput(e.target.value); this.toast('Uscita cambiata'); }
       catch (err) { this.toast(err.message); }
@@ -254,17 +314,22 @@ function download(blob, name) {
 
 const app = new App();
 window.openMixer = app; // utile per debug dalla console
-$('#start').addEventListener('click', async () => {
-  $('#start').disabled = true;
+
+async function boot(withDemo) {
+  $('#start').disabled = $('#start-demo').disabled = true;
   try {
     await app.start();
     $('#splash').remove();
+    if (withDemo && (await app.loadDemo())) app.playDemo();
   } catch (err) {
-    $('#start').disabled = false;
+    $('#start').disabled = $('#start-demo').disabled = false;
     $('#splash-err').textContent = 'Errore di avvio: ' + err.message;
     console.error(err);
   }
-});
+}
+$('#start').addEventListener('click', () => boot(false));
+$('#start-demo').addEventListener('click', () => boot(true));
+$('#start-demo').focus();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

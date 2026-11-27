@@ -7,6 +7,9 @@ Collega microfoni, strumenti, schede audio USB e controller MIDI veri, mixa, agg
 
 ---
 
+📖 **Guida:** [online](https://www.alessandropezzali.it/OpenMixer/guida.html) · [PDF](docs/Guida-OpenMixer.pdf)
+🎵 **Demo multitraccia:** apri [il mixer con la demo](https://www.alessandropezzali.it/OpenMixer/?demo) — 5 tracce originali («Prima Luce», CC0) da mixare.
+
 ## ✨ Funzioni
 
 | Sezione | Cosa fa |
@@ -70,6 +73,10 @@ js/controls.js           knob, fader, pulsanti (con registro per MIDI e scene)
 js/midi.js               Web MIDI
 js/recorder-worklet.js   cattura audio per la registrazione
 sw.js, manifest.webmanifest   app installabile / offline
+guida.html               guida online
+docs/Guida-OpenMixer.pdf guida in PDF (rigenerabile con tools/build-pdf.py)
+demo/                    demo «Prima Luce» in 5 tracce MP3 (CC0) + demo.json
+demo/genera-demo.py      script che sintetizza la demo
 ```
 
 Catena del canale:

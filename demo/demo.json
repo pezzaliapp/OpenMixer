@@ -1,0 +1,29 @@
+{
+  "title": "Prima Luce",
+  "bpm": 112,
+  "license": "CC0 1.0",
+  "tracks": [
+    {
+      "file": "01-batteria.mp3",
+      "name": "Batteria"
+    },
+    {
+      "file": "02-basso.mp3",
+      "name": "Basso"
+    },
+    {
+      "file": "03-accordi.mp3",
+      "name": "Accordi"
+    },
+    {
+      "file": "04-melodia.mp3",
+      "name": "Melodia"
+    },
+    {
+      "file": "05-percussioni.mp3",
+      "name": "Percussioni"
+    }
+  ],
+  "duration": 34.285714,
+  "author": "PezzaliApp / OpenMixer"
+}

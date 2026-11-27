@@ -186,6 +186,7 @@ export class Channel {
     const opts = [
       ['none', '— Nessuna sorgente —'],
       ...inputs.map((d, i) => [`dev:${d.deviceId}`, '🎤 ' + (d.label || `Ingresso ${i + 1}`)]),
+      ...(this.buffer ? [['demo', '🎵 Traccia demo']] : []),
       ['file', '🎵 File audio…'],
       ['tone', '〰 Tono di prova 440 Hz'],
     ];
@@ -202,6 +203,7 @@ export class Channel {
   onSourceSelect() {
     const v = this.$src.value;
     if (v === 'file') { this.$file.click(); return; }
+    if (v === 'demo') return;
     if (v.startsWith('dev:')) this.setSource({ type: 'device', deviceId: v.slice(4), inputCh: 'mix' });
     else this.setSource({ type: v });
   }
@@ -211,6 +213,8 @@ export class Channel {
     try { this.splitter?.disconnect(); } catch {}
     this.stream?.getTracks().forEach((t) => t.stop());
     this.osc?.stop();
+    this.stopBuffer();
+    this.buffer = null;
     if (this.media) { this.media.pause(); URL.revokeObjectURL(this.media.src); }
     this.srcNode = this.splitter = this.stream = this.osc = this.media = null;
     this.$transport.hidden = true;
@@ -283,6 +287,30 @@ export class Channel {
     }
     this.app.changed();
   }
+  // Traccia demo (AudioBuffer): suona in sincrono con gli altri canali
+  setBuffer(buffer, loopEnd) {
+    this.disconnectSource();
+    this.buffer = buffer;
+    this.loopEnd = loopEnd || buffer.duration;
+    this.source = { type: 'demo' };
+    this.refreshSources();
+  }
+  playBuffer(when) {
+    if (!this.buffer) return;
+    this.stopBuffer();
+    const src = (this.bufSrc = this.ctx.createBufferSource());
+    src.buffer = this.buffer;
+    src.loop = true;
+    src.loopEnd = Math.min(this.loopEnd, this.buffer.duration);
+    src.connect(this.trim);
+    src.start(when);
+  }
+  stopBuffer() {
+    if (!this.bufSrc) return;
+    try { this.bufSrc.stop(); this.bufSrc.disconnect(); } catch {}
+    this.bufSrc = null;
+  }
+
   togglePlay() {
     if (!this.media) return;
     const btn = this.$transport.querySelector('.play');
@@ -303,7 +331,7 @@ export class Channel {
   serialize() {
     const values = {};
     for (const [k, c] of Object.entries(this.c)) values[k] = c.value;
-    const src = this.source.type === 'file' ? { type: 'none' } : this.source;
+    const src = this.source.type === 'file' || this.source.type === 'demo' ? { type: 'none' } : this.source;
     return { id: this.id, name: this.name, source: src, values };
   }
   restore(data) {
