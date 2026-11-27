@@ -20,7 +20,11 @@
     </div>
     <div class="group">
       <select id="demo" aria-label="Scegli una demo" title="Carica una canzone demo in 5 tracce"><option value="">🎵 Demo…</option></select>
-      <button id="demo-play" hidden title="Play/Stop della demo (barra spaziatrice)">▶ Play</button>
+      <button id="open-audio" title="Carica uno o più file audio (MP3, WAV, FLAC, OGG, M4A…): un canale per file">📂 Audio</button>
+      <input id="audio-files" type="file" multiple accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.aif,.aiff,.webm" hidden>
+      <button id="demo-play" hidden title="Play/Stop di tutte le tracce (barra spaziatrice)">▶ Play</button>
+      <button id="loop" hidden title="Ripeti in loop">⟲</button>
+      <span id="tp-time" class="status tp-time"></span>
       <span id="demo-title" class="status"></span>
     </div>
     <div class="group">

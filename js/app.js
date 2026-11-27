@@ -1,6 +1,6 @@
 // OpenMixer — applicazione principale
 import { Engine, encodeWav, makeZip } from './engine.js';
-import { Channel, MasterStrip } from './mixer.js';
+import { Channel, MasterStrip, fmtTime } from './mixer.js';
 import { Midi } from './midi.js';
 import { onAnyChange } from './controls.js';
 
@@ -62,6 +62,8 @@ class App {
   removeChannel(ch) {
     ch.destroy();
     this.channels = this.channels.filter((c) => c !== ch);
+    if (!this.bufferChannels.length && this.demoPlaying) this.stopDemo();
+    this.updateTransportUI?.();
     this.updateSolo();
     this.changed();
   }
@@ -91,12 +93,15 @@ class App {
         const ch = this.addChannel();
         ch.name = t.name;
         ch.el.querySelector('.ch-name').value = t.name;
-        ch.setBuffer(buffers[i], meta.duration);
+        ch.setBuffer(buffers[i], { kind: 'demo', length: meta.duration });
         if (typeof t.pan === 'number') ch.c.pan.set(t.pan);
       });
       Object.values(this.master.c).forEach((c) => c.reset());
       this.demoMeta = meta;
-      $('#demo-play').hidden = false;
+      this.looping = true;
+      this.tp = null;
+      this.updateTransportUI();
+      $('#tp-time').textContent = `0:00 / ${fmtTime(meta.duration)}`;
       $('#demo-title').textContent = `«${meta.title}» · ${meta.genre} · ${meta.bpm} BPM`;
       btn.value = song.id;
       this.toast(`Demo «${meta.title}» caricata: ${meta.tracks.length} tracce. Premi ▶ o la barra spaziatrice`);
@@ -108,23 +113,95 @@ class App {
       btn.disabled = false;
     }
   }
+  // ---------- Trasporto: suona insieme tutte le tracce in memoria (demo e file) ----------
+  get bufferChannels() { return this.channels.filter((c) => c.buffer); }
+  updateTransportUI() {
+    const has = this.bufferChannels.length > 0;
+    $('#demo-play').hidden = $('#loop').hidden = !has;
+    $('#loop').classList.toggle('on', !!this.looping);
+    if (!has) { $('#demo-title').textContent = ''; $('#tp-time').textContent = ''; }
+  }
   playDemo() {
-    const when = this.engine.ctx.currentTime + 0.1;
-    this.channels.forEach((c) => c.playBuffer(when));
+    const chs = this.bufferChannels;
+    if (!chs.length) return;
+    this.stopDemo();
+    const L = Math.max(...chs.map((c) => c.bufLen));
+    const T0 = this.engine.ctx.currentTime + 0.1;
+    this.tp = { T0, L, k: 0, next: false };
+    chs.forEach((c) => c.playBuffer(T0, 0, L));
     this.demoPlaying = true;
     $('#demo-play').textContent = '■ Stop';
     $('#demo-play').classList.add('on');
+    this.tpTimer = setInterval(() => this.tick(), 100);
+  }
+  tick() {
+    const tp = this.tp;
+    const pos = this.engine.ctx.currentTime - tp.T0 - tp.k * tp.L;
+    if (this.looping && !tp.next && pos > tp.L - 0.6) {
+      // giro successivo programmato al campione: loop senza stacchi
+      const at = tp.T0 + (tp.k + 1) * tp.L;
+      this.bufferChannels.forEach((c) => c.playBuffer(at, 0, tp.L));
+      tp.next = true;
+    }
+    if (pos >= tp.L) {
+      if (!tp.next) { this.stopDemo(); return; }
+      tp.k++; tp.next = false;
+    }
+    $('#tp-time').textContent = `${fmtTime(Math.max(0, pos))} / ${fmtTime(tp.L)}`;
   }
   stopDemo() {
+    clearInterval(this.tpTimer);
     this.channels.forEach((c) => c.stopBuffer());
     this.demoPlaying = false;
     const b = $('#demo-play');
     b.textContent = '▶ Play';
     b.classList.remove('on');
+    $('#tp-time').textContent = this.tp ? `0:00 / ${fmtTime(this.tp.L)}` : '';
   }
   toggleDemo() {
-    if (!this.channels.some((c) => c.buffer)) return;
+    if (!this.bufferChannels.length) return;
     this.demoPlaying ? this.stopDemo() : this.playDemo();
+  }
+
+  // ---------- File audio dell'utente ----------
+  // Un file per canale: il primo va sul canale indicato (se c'è), gli altri su canali vuoti o nuovi.
+  async loadFiles(files, target) {
+    files = files.filter((f) => f.type.startsWith('audio/') || /\.(mp3|wav|flac|ogg|oga|opus|m4a|aac|aif|aiff|webm|caf)$/i.test(f.name));
+    if (!files.length) { this.toast('Nessun file audio riconosciuto'); return; }
+    const wasPlaying = this.demoPlaying;
+    this.toast(files.length > 1 ? `Caricamento di ${files.length} file…` : `Caricamento di «${files[0].name}»…`);
+    const results = await Promise.all(files.map(async (f) => {
+      try { return { f, buf: await this.engine.ctx.decodeAudioData(await f.arrayBuffer()) }; }
+      catch { return { f, err: true }; }
+    }));
+    const bad = results.filter((r) => r.err).map((r) => r.f.name);
+    const ok = results.filter((r) => !r.err);
+    if (this.channels.some((c) => c.source.type === 'demo')) {
+      // si passa dai brani demo ai propri file: tolgo i canali della demo
+      this.stopDemo();
+      this.channels.filter((c) => c.source.type === 'demo' && c !== target).forEach((c) => this.removeChannel(c));
+      this.demoMeta = null;
+      $('#demo').value = '';
+    }
+    const free = this.channels.filter((c) => c !== target && c.source.type === 'none');
+    ok.forEach((r, i) => {
+      const ch = (i === 0 && target) || free.shift() || this.addChannel();
+      const name = r.f.name.replace(/\.[^.]+$/, '');
+      ch.setBuffer(r.buf, { kind: 'file', label: r.f.name });
+      ch.name = name.slice(0, 16);
+      ch.el.querySelector('.ch-name').value = ch.name;
+    });
+    if (ok.length) {
+      this.looping = false;
+      $('#demo-title').textContent = ok.length > 1 ? `${ok.length} file caricati` : `«${ok[0].f.name}»`;
+      this.updateTransportUI();
+      const L = Math.max(...this.bufferChannels.map((c) => c.bufLen));
+      $('#tp-time').textContent = `0:00 / ${fmtTime(L)}`;
+      if (wasPlaying) this.playDemo();
+      this.toast(`${ok.length === 1 ? 'File caricato' : ok.length + ' file caricati'}: premi ▶ Play o la barra spaziatrice`);
+    }
+    if (bad.length) this.toast(`Formato non supportato da questo browser: ${bad.join(', ')}. Prova MP3, WAV o FLAC.`);
+    this.changed();
   }
 
   // ---------- Dispositivi ----------
@@ -192,6 +269,18 @@ class App {
       if (await this.loadDemo(demoSel.value)) this.playDemo();
     });
     $('#demo-play').addEventListener('click', () => this.toggleDemo());
+    $('#loop').addEventListener('click', () => { this.looping = !this.looping; this.updateTransportUI(); });
+    const af = $('#audio-files');
+    $('#open-audio').addEventListener('click', () => af.click());
+    af.addEventListener('change', () => { if (af.files.length) this.loadFiles([...af.files]); af.value = ''; });
+    // trascina file audio in un punto qualsiasi del banco: un canale per file
+    const desk = $('.desk');
+    desk.addEventListener('dragover', (e) => { e.preventDefault(); desk.classList.add('drop'); });
+    desk.addEventListener('dragleave', (e) => { if (e.target === desk || !desk.contains(e.relatedTarget)) desk.classList.remove('drop'); });
+    desk.addEventListener('drop', (e) => {
+      e.preventDefault(); desk.classList.remove('drop');
+      if (e.dataTransfer.files.length) this.loadFiles([...e.dataTransfer.files]);
+    });
     document.addEventListener('keydown', (e) => {
       if (e.code !== 'Space' || e.target.closest('input, select, textarea, button')) return;
       e.preventDefault();

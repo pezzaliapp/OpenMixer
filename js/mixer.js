@@ -8,6 +8,7 @@ const $ = (html) => {
   return t.content.firstElementChild;
 };
 const ramp = (param, v, ctx) => param.setTargetAtTime(v, ctx.currentTime, 0.015);
+export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const fmtHz = (f) => (f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 0 : 1) + 'k' : Math.round(f) + '');
 
 // ---------------- Misuratore ----------------
@@ -102,11 +103,10 @@ export class Channel {
         <select class="src" aria-label="Sorgente"></select>
         <select class="inch" aria-label="Canale d'ingresso" hidden></select>
         <div class="transport" hidden>
-          <button class="icon play" title="Play/Pausa">▶</button>
-          <button class="icon loop" title="Loop">⟲</button>
+          <button class="icon reload" title="Carica un altro file su questo canale">📂</button>
           <span class="fname"></span>
-          <input type="file" accept="audio/*" hidden>
         </div>
+        <input type="file" class="ch-file" accept="audio/*,.mp3,.wav,.flac,.ogg,.oga,.opus,.m4a,.aac,.aif,.aiff,.webm" hidden>
         <div class="row k-trim"></div>
         <div class="eq">
           <div class="row k-high"></div>
@@ -163,22 +163,19 @@ export class Channel {
     this.$src = el.querySelector('.src');
     this.$inch = el.querySelector('.inch');
     this.$transport = el.querySelector('.transport');
-    this.$file = el.querySelector('input[type=file]');
+    this.$file = el.querySelector('.ch-file');
     this.$src.addEventListener('change', () => this.onSourceSelect());
     this.$inch.addEventListener('change', () => this.setSource({ ...this.source, inputCh: this.$inch.value }));
-    this.$file.addEventListener('change', () => this.$file.files[0] && this.loadFile(this.$file.files[0]));
-    el.querySelector('.play').addEventListener('click', () => this.togglePlay());
-    el.querySelector('.loop').addEventListener('click', (e) => {
-      if (!this.media) return;
-      this.media.loop = !this.media.loop;
-      e.currentTarget.classList.toggle('on', this.media.loop);
+    this.$file.addEventListener('change', () => {
+      if (this.$file.files.length) this.app.loadFiles([...this.$file.files], this);
+      this.$file.value = '';
     });
-    el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('drop'); });
+    el.querySelector('.reload').addEventListener('click', () => this.$file.click());
+    el.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('drop'); });
     el.addEventListener('dragleave', () => el.classList.remove('drop'));
     el.addEventListener('drop', (e) => {
-      e.preventDefault(); el.classList.remove('drop');
-      const f = [...e.dataTransfer.files].find((f) => f.type.startsWith('audio/'));
-      if (f) this.loadFile(f);
+      e.preventDefault(); e.stopPropagation(); el.classList.remove('drop');
+      if (e.dataTransfer.files.length) this.app.loadFiles([...e.dataTransfer.files], this);
     });
     this.refreshSources();
   }
@@ -188,8 +185,9 @@ export class Channel {
     const opts = [
       ['none', '— Nessuna sorgente —'],
       ...inputs.map((d, i) => [`dev:${d.deviceId}`, '🎤 ' + (d.label || `Ingresso ${i + 1}`)]),
-      ...(this.buffer ? [['demo', '🎵 Traccia demo']] : []),
-      ['file', '🎵 File audio…'],
+      ...(this.source.type === 'demo' ? [['demo', '🎵 Traccia demo']] : []),
+      ...(this.source.type === 'file' ? [['file-cur', '🎵 ' + (this.fileLabel || 'File audio')]] : []),
+      ['file', '📂 Carica file audio…'],
       ['tone', '〰 Tono di prova 440 Hz'],
     ];
     if (!inputs.length) opts.splice(1, 0, ['dev:default', '🎤 Ingresso predefinito']);
@@ -199,13 +197,17 @@ export class Channel {
   }
   srcValue() {
     const s = this.source;
-    return s.type === 'device' ? `dev:${s.deviceId}` : s.type;
+    return s.type === 'device' ? `dev:${s.deviceId}` : s.type === 'file' ? 'file-cur' : s.type;
   }
 
   onSourceSelect() {
     const v = this.$src.value;
-    if (v === 'file') { this.$file.click(); return; }
-    if (v === 'demo') return;
+    if (v === 'file') {
+      this.$src.value = this.srcValue(); // così la voce si può scegliere di nuovo
+      this.$file.click();
+      return;
+    }
+    if (v === 'demo' || v === 'file-cur') return;
     if (v.startsWith('dev:')) this.setSource({ type: 'device', deviceId: v.slice(4), inputCh: 'mix' });
     else this.setSource({ type: v });
   }
@@ -217,8 +219,8 @@ export class Channel {
     this.osc?.stop();
     this.stopBuffer();
     this.buffer = null;
-    if (this.media) { this.media.pause(); URL.revokeObjectURL(this.media.src); }
-    this.srcNode = this.splitter = this.stream = this.osc = this.media = null;
+    this.fileLabel = '';
+    this.srcNode = this.splitter = this.stream = this.osc = null;
     this.$transport.hidden = true;
     this.$inch.hidden = true;
   }
@@ -269,55 +271,35 @@ export class Channel {
     this.app.changed();
   }
 
-  loadFile(file) {
-    this.disconnectSource();
-    const media = (this.media = new Audio());
-    media.src = URL.createObjectURL(file);
-    media.crossOrigin = 'anonymous';
-    this.srcNode = this.ctx.createMediaElementSource(media);
-    this.srcNode.connect(this.trim);
-    this.source = { type: 'file' };
-    this.$transport.hidden = false;
-    this.$transport.querySelector('.fname').textContent = file.name;
-    this.$transport.querySelector('.play').textContent = '▶';
-    this.$transport.querySelector('.loop').classList.remove('on');
-    media.onended = () => (this.$transport.querySelector('.play').textContent = '▶');
-    this.$src.value = 'file';
-    if (this.name.startsWith('Canale')) {
-      this.name = file.name.replace(/\.[^.]+$/, '').slice(0, 16);
-      this.el.querySelector('.ch-name').value = this.name;
-    }
-    this.app.changed();
-  }
-  // Traccia demo (AudioBuffer): suona in sincrono con gli altri canali
-  setBuffer(buffer, loopEnd) {
+  // Traccia in memoria (demo o file audio): suona in sincrono con gli altri canali col trasporto generale
+  setBuffer(buffer, { kind = 'demo', label = '', length } = {}) {
     this.disconnectSource();
     this.buffer = buffer;
-    this.loopEnd = loopEnd || buffer.duration;
-    this.source = { type: 'demo' };
+    this.bufLen = Math.min(length || buffer.duration, buffer.duration);
+    this.source = { type: kind };
+    this.fileLabel = label;
+    if (kind === 'file') {
+      this.$transport.hidden = false;
+      const fn = this.$transport.querySelector('.fname');
+      fn.textContent = label;
+      fn.title = `${label} · ${fmtTime(buffer.duration)} · ${buffer.numberOfChannels === 1 ? 'mono' : 'stereo'}`;
+    }
     this.refreshSources();
+    this.app.changed();
   }
-  playBuffer(when) {
-    if (!this.buffer) return;
-    this.stopBuffer();
-    const src = (this.bufSrc = this.ctx.createBufferSource());
+  playBuffer(when, offset = 0, maxDur) {
+    if (!this.buffer || offset >= this.bufLen) return;
+    const src = this.ctx.createBufferSource();
     src.buffer = this.buffer;
-    src.loop = true;
-    src.loopEnd = Math.min(this.loopEnd, this.buffer.duration);
     src.connect(this.trim);
-    src.start(when);
+    const dur = Math.min(this.bufLen - offset, maxDur ?? Infinity);
+    src.start(when, offset, dur);
+    (this.bufSrcs ??= new Set()).add(src);
+    src.onended = () => this.bufSrcs?.delete(src);
   }
   stopBuffer() {
-    if (!this.bufSrc) return;
-    try { this.bufSrc.stop(); this.bufSrc.disconnect(); } catch {}
-    this.bufSrc = null;
-  }
-
-  togglePlay() {
-    if (!this.media) return;
-    const btn = this.$transport.querySelector('.play');
-    if (this.media.paused) { this.media.play(); btn.textContent = '⏸'; }
-    else { this.media.pause(); btn.textContent = '▶'; }
+    for (const s of this.bufSrcs || []) { try { s.stop(); s.disconnect(); } catch {} }
+    this.bufSrcs?.clear();
   }
 
   applyMute(audible) {

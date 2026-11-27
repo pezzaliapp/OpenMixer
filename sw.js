@@ -1,5 +1,5 @@
 // Service worker: rende OpenMixer utilizzabile anche offline.
-const CACHE = 'openmixer-v5';
+const CACHE = 'openmixer-v6';
 const FILES = [
   './', 'index.html', 'guida.html', 'demo/index.json', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
   'js/app.js', 'js/engine.js', 'js/mixer.js', 'js/controls.js', 'js/midi.js', 'js/recorder-worklet.js',

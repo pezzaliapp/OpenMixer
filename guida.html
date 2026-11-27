@@ -54,7 +54,7 @@
     <strong>Indice</strong>
     <ol>
       <li><a href="#avvio">Avvio rapido in 1 minuto</a></li>
-      <li><a href="#demo">Le demo multitraccia</a></li>
+      <li><a href="#demo">Demo e file audio</a></li>
       <li><a href="#interfaccia">L'interfaccia</a></li>
       <li><a href="#canale">Il canale, controllo per controllo</a></li>
       <li><a href="#master">La sezione master</a></li>
@@ -77,7 +77,7 @@
   </ol>
   <div class="tip">💡 Su telefono e tablet puoi installare OpenMixer come app: nel menu del browser scegli <em>«Aggiungi a schermata Home»</em>. Dopo il primo caricamento funziona anche offline.</div>
 
-  <h2 id="demo">2. Le demo multitraccia</h2>
+  <h2 id="demo">2. Demo e file audio</h2>
   <p>OpenMixer include <strong>tre brani originali</strong> e <strong>nove groove</strong> provenienti da DrumAPPBass. I brani sono composti apposta e divisi in <strong>5 tracce separate</strong> ciascuno, come in uno studio di registrazione: ogni traccia va su un canale del mixer. Girano in loop e partono tutte insieme, perfettamente a tempo.</p>
   <table>
     <tr><th>Brano</th><th>Genere</th><th>Tempo e tonalità</th><th>Tracce</th></tr>
@@ -114,6 +114,25 @@
   <p>I groove durano da 7 a 12 secondi e girano in loop: sono ideali per esercitarsi sull'equilibrio tra cassa e basso (esercizio 8) e per suonare o rappare sopra con un canale in più (esercizio 9).</p>
   <div class="tip">📁 Le tracce sono nella cartella <code>demo/</code> del progetto in formato MP3 e sono in pubblico dominio (CC0): puoi scaricarle, usarle e ridistribuirle liberamente, anche in progetti tuoi. Si possono caricare singolarmente su un canale con <span class="btn">🎵 File audio…</span> o trascinandole sulla strip, oppure importare in Logic Pro.</div>
 
+  <h3 id="file-audio">I tuoi file audio</h3>
+  <p>Oltre alle demo puoi caricare i tuoi brani o le tracce esportate da una DAW. Ogni file va su un canale e tutti suonano insieme, sincronizzati, con un unico <span class="btn">▶ Play</span>.</p>
+  <ul>
+    <li><strong>Più file insieme</strong>: premi <span class="btn">📂 Audio</span> nella barra in alto e seleziona uno o più file (tieni premuto <kbd>⌘</kbd> o <kbd>Ctrl</kbd> per sceglierne diversi). Oppure trascinali sul banco del mixer. Ogni file occupa un canale libero o ne crea uno nuovo, con il nome del file.</li>
+    <li><strong>Un file su un canale preciso</strong>: dal menu sorgente del canale scegli <span class="btn">📂 Carica file audio…</span>, oppure trascina il file sulla striscia. Per cambiarlo premi la piccola cartella <span class="btn">📂</span> accanto al nome del file.</li>
+    <li><span class="btn">▶ Play</span> / <span class="btn">■ Stop</span> o la <kbd>barra spaziatrice</kbd> fanno partire e fermare tutte le tracce dall'inizio; accanto vedi il tempo trascorso e la durata. <span class="btn">⟲</span> attiva la ripetizione in loop (con i file parte spenta, con le demo accesa).</li>
+    <li>Se avevi caricato una demo, i nuovi file prendono il suo posto.</li>
+  </ul>
+  <table>
+    <tr><th>Formato</th><th>Chrome / Edge</th><th>Safari</th><th>Firefox</th></tr>
+    <tr><td>MP3</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>WAV (16/24/32 bit)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>FLAC</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>M4A / AAC</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>OGG / Opus</td><td>✅</td><td>✅ (versioni recenti)</td><td>✅</td></tr>
+    <tr><td>AIFF</td><td>—</td><td>✅</td><td>—</td></tr>
+  </table>
+  <p>Il supporto dipende dal browser e dalla sua versione. Se un formato non è supportato, OpenMixer lo segnala con il nome del file: convertilo in WAV o MP3 (per esempio da Logic con <em>File › Esporta</em>). I file vengono letti per intero in memoria, quindi anche un brano lungo parte subito senza scatti; per sessioni con molti file lunghi serve un po' di RAM (circa 20 MB per minuto di traccia stereo). I file restano sul tuo dispositivo: non vengono caricati su nessun server.</p>
+
   <h2 id="interfaccia">3. L'interfaccia</h2>
   <h3>Barra in alto</h3>
   <table>
@@ -121,7 +140,8 @@
     <tr><td><span class="btn">＋ Canale</span></td><td>Aggiunge un canale (non c'è un limite).</td></tr>
     <tr><td><span class="btn">🎤 Ingressi</span></td><td>Chiede al browser il permesso di usare microfoni e schede audio, così il mixer ne mostra i nomi.</td></tr>
     <tr><td><span class="btn">🔊 menu uscita</span></td><td>Sceglie dove esce l'audio: casse, cuffie, scheda audio (solo Chrome/Edge).</td></tr>
-    <tr><td><span class="btn">🎵 Demo…</span> <span class="btn">▶ Play</span></td><td>Sceglie una delle demo multitraccia (3 brani e 9 groove) e la avvia o ferma.</td></tr>
+    <tr><td><span class="btn">🎵 Demo…</span> <span class="btn">📂 Audio</span></td><td>Sceglie una delle demo multitraccia (3 brani e 9 groove) oppure carica i tuoi file audio, un canale per file.</td></tr>
+    <tr><td><span class="btn">▶ Play</span> <span class="btn">⟲</span></td><td>Fa partire o ferma tutte le tracce insieme; ⟲ attiva il loop. Accanto: tempo trascorso e durata.</td></tr>
     <tr><td><span class="btn">● REC</span> + menu</td><td>Registra in WAV a 16 bit, 24 bit o 32 bit float: solo il master stereo, oppure in multitraccia (master + una traccia per canale, in un file ZIP).</td></tr>
     <tr><td><span class="btn">💾 Salva</span> <span class="btn">📂 Apri</span></td><td>Esporta e importa la scena (tutte le impostazioni) in un file JSON.</td></tr>
     <tr><td><span class="btn">↺</span></td><td>Riporta il mixer allo stato iniziale.</td></tr>
@@ -143,7 +163,7 @@
   <p class="chain">sorgente → Gain → HPF → EQ (alti, medi, bassi) → fader → mute/solo → pan → master &nbsp;(+ mandata al riverbero)</p>
   <table>
     <tr><th>Controllo</th><th>Cosa fa</th><th>Consiglio</th></tr>
-    <tr><td><strong>Sorgente</strong></td><td>Microfono/scheda audio, file audio, traccia demo o tono di prova a 440 Hz.</td><td>Il tono di prova serve a verificare che l'audio esca.</td></tr>
+    <tr><td><strong>Sorgente</strong></td><td>Microfono/scheda audio, file audio (📂 Carica file audio…), traccia demo o tono di prova a 440 Hz.</td><td>Il tono di prova serve a verificare che l'audio esca.</td></tr>
     <tr><td><strong>Ingresso</strong></td><td>Con schede audio a più ingressi sceglie «Solo ingresso 1», «Solo ingresso 2»… oppure lo stereo.</td><td>Un microfono collegato all'ingresso 1 va su «Solo ingresso 1».</td></tr>
     <tr><td><strong>Gain</strong></td><td>Guadagno d'ingresso da −24 a +24 dB.</td><td>Regolalo prima del fader: il misuratore deve stare nel verde e nel giallo, mai nel rosso.</td></tr>
     <tr><td><strong>HPF</strong></td><td>Filtro passa-alto a 80 Hz: taglia rimbombi, colpi sul microfono e ronzii.</td><td>Attivalo su voci e su tutto ciò che non è basso o cassa.</td></tr>
